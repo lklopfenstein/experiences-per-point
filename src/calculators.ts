@@ -1,3 +1,4 @@
+import { boston, cabinCalculator } from './cabins.ts'
 import { quickCompare } from './quick.ts'
 import { bindRatings, ratingField } from './ratings.ts'
 import { awardTotal, centsPerPoint, density, destinationScore, equivalents, generalizedCost, totalCash, transferCost, vacationYield } from './math.ts'
@@ -116,9 +117,22 @@ function awardSummary(award: ReturnType<typeof readAward>) {
 }
 
 export function compare(root: HTMLElement) {
-  root.innerHTML = `<div data-quick></div>
+  root.innerHTML = `<div data-cabins></div>
+    <details id="destinations" class="advanced"><summary>Compare different destinations</summary>
+    <p>If both trips were free and you had the time, which would you want more? Tap a feeling or give each trip a score out of 100.</p>
+    <div data-quick></div></details>
     <details class="advanced"><summary>Detailed comparison · Cash, PTO, transfers and saved awards</summary>
     <div data-detailed></div></details>`
+  cabinCalculator(root.querySelector<HTMLElement>('[data-cabins]')!)
+  const destinations = root.querySelector<HTMLDetailsElement>('#destinations')!
+  function openDestinations() {
+    if (location.hash === '#destinations') {
+      destinations.open = true
+      destinations.scrollIntoView()
+    }
+  }
+  addEventListener('hashchange',openDestinations)
+  openDestinations()
   quickCompare(root.querySelector<HTMLElement>('[data-quick]')!)
   detailedCompare(root.querySelector<HTMLElement>('[data-detailed]')!)
 }
@@ -308,12 +322,12 @@ export function yieldTool(root: HTMLElement) {
 
 export function opportunity(root: HTMLElement) {
   root.innerHTML = `<div class="calculator-layout">
-  <form class="panel" aria-label="Opportunity cost inputs"><h2>Comparable awards</h2><div class="fields">
-  ${numberField('premium', 'Selected or premium points', 480000)}
-  ${numberField('baseline', 'Base cabin points', 72000)}
-  ${numberField('alternative', 'Alternative airfare points', 72000, { min: 1 })}
+  <form class="panel" aria-label="Opportunity cost inputs"><h2>Compare ticket prices</h2><div class="fields">
+  ${numberField('premium', 'First class miles', boston.first)}
+  ${numberField('baseline', 'Economy miles', boston.economy)}
+  ${numberField('alternative', 'Miles for another trip', boston.economy, { min: 1 })}
   </div><details><summary>Travelers, currency and direction</summary><div class="fields">
-  ${textField('currency', 'Points currency for all entries', 'Airline miles')}${numberField('party', 'Travelers in every award', 4, parties)}
+  ${textField('currency', 'Points currency for all entries', 'Airline miles')}${numberField('party', 'Travelers in every award', 1, parties)}
   ${selectField('scope', 'Scope for every entry', 'round', [['round', 'Round-trip airfare'], ['one', 'One-way airfare']])}
   </div></details><p class="fine">Enter total points for everyone. An upgrade comparison assumes the base cabin was already in your plan.</p>
   </form>${resultBox('What else could you buy?')}</div>`
@@ -329,12 +343,14 @@ export function opportunity(root: HTMLElement) {
     }
     const total = equivalents(premium, alternative)!
     const extra = equivalents(premium, alternative, base)!
-    const scope = raw(root, 'scope') === 'one' ? 'one-way airfares' : 'round-trip airfares'
-    outputs(root).innerHTML = notice(`${extra.difference < 0 ? 'The savings could cover' : 'The extra points could cover'} ${num(extra.whole, 0)} other ${extra.whole === 1 ? 'airfare' : 'airfares'} for the same group.`)
-      + tileGroup(metric('Total alternative equivalents', num(total.ratio, 4), `${total.whole} whole + ${num(total.left, 0)} ${currency}`)
-      + metric('Incremental equivalents', num(extra.ratio, 4), `${extra.whole} whole + ${num(extra.left, 0)} ${currency}`)
-      + metric('Incremental points', num(extra.difference, 0), currency))
-      + notice(`Each equivalent represents one of the entered alternative ${scope} for ${party}. ${extra.difference < 0 ? 'The selected option saves points versus the baseline.' : 'Each additional trip still needs cash, time and availability.'}`)
+    const scope = raw(root, 'scope') === 'one' ? 'one-way' : 'round-trip'
+    const more = extra.difference >= 0
+    const amount = num(Math.abs(extra.difference), 0)
+    outputs(root).innerHTML = tileGroup(metric(more ? 'Extra miles for first class' : 'Miles saved in first class', amount, currency)
+      + metric('Other tickets that covers', num(extra.whole, 0), `${num(extra.left,0)} miles left over`))
+      + notice(`${num(premium)} − ${num(base)} = ${num(extra.difference)} miles. ${amount} miles can cover ${num(extra.whole)} other ${scope} ${extra.whole === 1 ? 'booking' : 'bookings'} for ${party}. Each trip still needs cash, time and available seats.`)
+      + details('See fractional ticket values', tileGroup(metric('Full first class cost', num(total.ratio, 4), 'other tickets')
+      + metric('Difference from economy', num(extra.ratio, 4), 'other tickets')))
   })
 }
 
@@ -351,7 +367,7 @@ export function profile(root: HTMLElement) {
       ${ratingField('quickScore', 'Your trip rating', null)}
     </form>
     <section class="panel result-box"><h2>Your personal score</h2><div data-personal aria-live="polite"></div>
-    <a class="text-link" href="/compare/">Try two travelers’ ratings ↗</a></section>
+    <a class="text-link" href="/compare/#destinations">Try two travelers’ ratings ↗</a></section>
   </div>
   <details class="advanced"><summary>Build a score from six travel preferences</summary>
     <p>Set weights totaling 100% and rate each aspect from 0 to 10. This gives you a second way to estimate your score.</p>

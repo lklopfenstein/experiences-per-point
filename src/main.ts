@@ -1,3 +1,4 @@
+import { cabinDemo } from './cabins.ts'
 import { compare, illusion, opportunity, profile, tripCost, yieldTool } from './calculators.ts'
 import { planner } from './planner.ts'
 
@@ -10,4 +11,14 @@ const root = document.querySelector<HTMLElement>('[data-tool]')
 if (root) {
   const tool = root.dataset.tool as keyof typeof tools
   tools[tool]?.(root)
+}
+
+const demo = document.querySelector<HTMLElement>('[data-cabin-demo]')
+if (demo) {
+  cabinDemo(demo)
+  function openExperiment() {
+    if (location.hash === '#experiment') document.querySelector<HTMLDetailsElement>('.experiment-drawer')!.open = true
+  }
+  addEventListener('hashchange', openExperiment)
+  openExperiment()
 }

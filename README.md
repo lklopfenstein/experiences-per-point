@@ -50,7 +50,11 @@ The root-level hexadecimal text file contains the public IndexNow ownership key.
 
 ## Personal ratings and quick comparisons
 
-The comparison starts with an illustrative Iceland and Lisbon choice. The same two awards have different appeal for two people. Travelers can tap one of five anchors (0, 25, 50, 75, 100) or enter an integer from 0 to 100. With two votes, Together uses the lower rating for each option. Both travelers should agree on the anchors. A score is a preference estimate and the ratios assume a consistent scale.
+The homepage compares Columbus (CMH) to Boston (BOS) round trips on the same flights. For one traveler, the sample first-class quote is 30,000 miles or $611.20. Economy is 10,000 miles or $111.20. Each award has an $11.20 fee. That yields 2¢ versus 1¢ per mile, but the same 30,000 miles cover one versus three round trips. Repeat availability, destinations you want to revisit, enough time and $400 per trip including the fee are assumptions, not live inventory or fare estimates.
+
+The same-route calculator takes three mileage inputs. Only full trips count. Cash and weekend limits are optional. Quoted fares affect cents per mile only. Both cabins assume identical out-of-pocket costs. Use the detailed comparison if fees differ, and the annual planner for dated trips or mixed cabins.
+
+The optional different-destination comparison uses Iceland and Lisbon. The same two awards have different appeal for two people. Travelers can tap one of five anchors (0, 25, 50, 75, 100) or enter an integer from 0 to 100. With two votes, Together uses the lower rating for each option. Both travelers should agree on the anchors. A score is a preference estimate and the ratios assume a consistent scale.
 
 The larger score identifies the preferred trip. The larger score per 10,000 miles identifies the more efficient use of miles. The minimum whole rating needed for A to beat B per mile is floor(B rating × A miles ÷ B miles) + 1. The quick tool assumes one program, equal party sizes and that both options are feasible. Optional cash values are net of fees. The detailed worksheet uses independent inputs and retains its own saved comparison.
 
@@ -73,12 +77,13 @@ The planner consumes already-calculated costs. Run transfers through Compare Awa
 
 Fares, offers, dates and inventory in demos are illustrative. In personal plans, mark checked inventory and rules as user-entered. Scenario mode permits estimates or unknown availability with complete resource costs. Known seat shortages, missing cash costs and unavailable trips are always excluded. The site does not search live award inventory, fetch loyalty balances, make bookings or initiate transfers. Awards and distribution rules change independently of the site.
 
-Browser storage is opt-in through the Save controls and can be cleared from each relevant tool. Plan import and export use versioned JSON. No traveler or fare inputs are sent to a server. Cloudflare may retain standard network logs. The generative fjord artwork is an editorial illustration and the bundled Manrope and DM Sans webfonts carry their accompanying OFL notices.
+Browser storage is opt-in through the Save controls and can be cleared from each relevant tool. Plan import and export use versioned JSON. No traveler or fare inputs are sent to a server. Cloudflare may retain standard network logs. The Boston Harbor illustration is a local SVG. The bundled Manrope and DM Sans webfonts carry their accompanying OFL notices.
 
 ## Code layout
 
 | Path | Purpose |
 | --- | --- |
+| `src/cabins.ts` | Same-route example, mileage comparison and whole-trip limits |
 | `src/math.ts` | Deterministic travel math |
 | `src/optimizer.ts` and `src/sample.ts` | Exact portfolio search and illustrative inputs |
 | `src/quick.ts` and `src/ratings.ts` | Quick comparison and personal rating inputs |

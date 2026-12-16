@@ -1,6 +1,7 @@
+import { boston, bostonMath, cabinBoard } from './cabins.ts'
 const brand = 'Experiences Per Point'
 export const tools = [
-  ['compare', 'Compare awards', 'Which redemption buys more of the trip you actually want?'],
+  ['compare', 'Compare awards', 'How many more round trips could you take by flying economy?'],
   ['vacation-yield', 'Vacation yield', 'See how many group round-trip airfares your balance could cover.'],
   ['opportunity-cost', 'Opportunity cost', 'See what those points could buy elsewhere, including the cost of upgrading.'],
   ['destination-profile', 'Destination profile', 'Score the things that make a trip worth taking for you.'],
@@ -13,31 +14,65 @@ const button = (href: string, label: string, secondary = false) => `<a class="bu
 const tool = (route: string) => `<div id="tool" data-tool="${route}"><noscript><p class="note">Enable JavaScript to use this calculator. The examples and methodology are available below.</p></noscript></div>`
 
 const home = `
-<section class="hero">
-  <picture class="hero-photo"><source media="(max-width: 640px)" srcset="/assets/fjord-mobile.webp"><img src="/assets/fjord.webp" fetchpriority="high" alt="" width="1640" height="923"></picture>
-  <div class="wrap hero-content">
-    <p class="eyebrow"><span class="dot"></span> The points game has the wrong scoreboard</p>
-    <h1>Congratulations on<br class="desktop-break"> your <em>10¢ per point.</em><br> Enjoy your one vacation.</h1>
-    <p class="lead">An expensive seat can make your redemption look brilliant. What if the same points could buy five trips you’d actually love?</p>
-    <div class="actions">${button('#experiment', 'Test the CPP illusion')}${button('/planner/', 'Plan my travel year', true)}</div>
+<section class="harbor">
+  <div class="wrap harbor-inner">
+    <div class="route-intro">
+      <p class="route-name">Columbus <b>CMH</b> <span role="img" aria-label="round trip">⇄</span> Boston <b>BOS</b></p>
+      <h1>A better seat<br>or <em>two more trips?</em></h1>
+      <p>With <strong>30,000 miles</strong>, fly first class once or economy three times. First class still wins on cents per point.</p>
+    </div>
+    <img src="/assets/boston.svg" alt="" width="850" height="520" fetchpriority="high">
   </div>
-  <div class="hero-caption">LOFOTEN-INSPIRED <span aria-hidden="true">/</span> NORDIC FJORD</div>
 </section>
-<div class="trust"><div class="wrap"><span>Whole-party round trips</span><span>Real cash costs</span><span>Your priorities</span><span>Free · No sign-in</span></div></div>
-<section class="section wrap experiment" id="experiment">
-  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The CPP illusion</p>
-  <h2>Same seat.<br>Different score.</h2>
-  <p>Slide the sticker price up. You fly to the same destination for 50,000 points. You get the same seat, the same seven days and the same trip. Watch which number moves.</p><p>If the cash ticket you’d actually buy costs $500, that’s the spending the award replaces.</p>
-  <a class="text-link" href="/methodology/#proofs">Show me the math ${arrow}</a></div>
-  ${tool('illusion')}
+<section class="wrap flight-demo" id="proof" data-cabin-demo aria-label="Boston round-trip example">
+  <div class="flight-paper">
+    <div data-board class="fare-board" aria-live="polite" aria-atomic="true">${cabinBoard(boston,true)}</div>
+    <div data-time hidden class="weekend-picker">
+      <div><strong>How many weekends can you get away?</strong>
+      <span>Sample fares for one · $400 per trip · $1,200 budget</span></div>
+      <div class="time-choices" role="group" aria-label="Available weekends">
+        ${[1,2,3].map(n => `<button type="button" data-weekends="${n}" aria-pressed="${n === 3}" aria-label="${n} ${n===1?'weekend':'weekends'}">${n}</button>`).join('')}
+      </div>
+    </div>
+    <noscript><p>Illustrative fares for one traveler with three free weekends and $1,200 for three $400 trips.</p></noscript>
+  </div>
+  <div class="flight-actions">${bostonMath}${button('/compare/', 'Try my own miles')}</div>
 </section>
-<section class="section pale" id="proof">
-  <div class="wrap split">
-    <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The counterexample</p><h2>The 10¢ award loses.</h2>
-    <p>Trip B costs a quarter of the points, scores higher for this traveler, and takes the same time and cash. CPP still puts Trip A first.</p>
-    <p class="fine">Same currency, party size, trip length, other cash costs and feasibility. Illustrative prices.</p>
-    <a class="text-link" href="/compare/">Try Iceland with two different travelers ${arrow}</a></div>
-    <div class="panel table-panel">
+<section class="wrap simple-tools" id="tools">
+  <h2>What are you planning?</h2>
+  <div class="pathways">
+    <a href="/compare/"><span>One flight</span><strong>Is the upgrade worth it? ${arrow}</strong></a>
+    <a href="/planner/"><span>A year of travel</span><strong>How many trips can I take? ${arrow}</strong></a>
+  </div>
+  <details class="more-tools"><summary>More travel calculators</summary>
+    ${tools.slice(1,5).map(([slug,label,desc])=>`<a href="/${slug}/"><b>${label}</b> ${desc}</a>`).join('')}
+    <a href="/compare/#destinations"><b>Different destinations</b> Compare two trips with a travel partner.</a>
+  </details>
+</section>
+<section class="pale" id="experiment"><div class="wrap">
+  <details class="experiment-drawer">
+    <summary>Why can cents per point be misleading?</summary>
+    <div class="experiment">
+      <div class="section-heading"><h2>Same seat.<br>Different score.</h2>
+      <p>Try a separate example. Move the cash price of a 50,000-point ticket. The seat, trip and points stay the same. Watch what happens to cents per point.</p>
+      <a class="text-link" href="/methodology/#proofs">Show me the math ${arrow}</a></div>
+      ${tool('illusion')}
+    </div>
+  </details>
+</div></section>`
+
+const methodology = `
+<div class="wrap article">
+<nav class="article-nav" aria-label="On this page"><a href="#proofs">The proofs</a><a href="#metrics">The metrics</a><a href="#optimization">Exact planning</a><a href="#privacy">Data and privacy</a></nav>
+<section id="proofs"><h2>When the price ratio picks the worse trip</h2>
+<h3>A seat upgrade has a price in vacations</h3>
+<p>On the <a href="/">Columbus to Boston example</a>, 30,000 miles buy one first-class round trip or three economy round trips. Both cabins have an $11.20 fee. The $611.20 first-class fare gives 2¢ per mile. The $111.20 economy fare gives 1¢. The upgrade alone costs 20,000 miles, enough for two additional economy round trips.</p>
+<p>For each cabin, take the smallest of three counts. How many whole round trips can your miles buy? How many weekends are free? How many trips can you pay for after including fees, hotels, food and other costs? With $400 per trip and $1,200 available, three fit if you have the time. With just one weekend either cabin works.</p>
+<p>These are illustrative prices for the same traveler on the same route with repeat availability. Counting trips assumes you want each trip. A better seat can be worth it to you, especially when comfort or accessibility makes travel possible.</p>
+<h3>Sticker prices can move independently of utility</h3>
+<p>For quoted cash fare <var>r</var> and award fees <var>f</var> in dollars, with <var>p</var> partner miles spent, <code>CPP = 100 × (r − f) / p</code>. Holding the trip, its fees, resource costs and acceptable alternative fixed gives <code>∂CPP/∂r = 100/p &gt; 0</code> while <code>∂U/∂r = 0</code>. In the experiment, a $500, $5,000 or $20,000 label on the same 50,000-mile award gives 1¢, 10¢ or 40¢. The experience and resources stay fixed. A change in the fare you would actually buy is a separate change to the inputs.</p>
+<h3 id="proof">CPP can choose a Pareto-dominated option</h3>
+<div class="panel table-panel">
     <table><caption>Two group round-trip awards</caption><thead><tr><th scope="col">Metric</th><th scope="col">Trip A</th><th scope="col">Trip B</th></tr></thead>
     <tbody><tr><th scope="row">Sticker price</th><td>$10,100</td><td>$475</td></tr>
     <tr><th scope="row">Award fee</th><td>$100</td><td>$100</td></tr>
@@ -45,32 +80,7 @@ const home = `
     <tr><th scope="row">Traditional CPP</th><td>10¢</td><td>1.5¢</td></tr>
     <tr><th scope="row">Experience score</th><td>70</td><td>95</td></tr>
     <tr class="table-accent"><th scope="row">Experience per 10k points</th><td>7</td><td>38</td></tr></tbody></table></div>
-  </div>
-</section>
-<section class="section dark"><div class="wrap split">
-  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The vacation tradeoff</p><h2>One premium trip.<br><em>Or five adventures.</em></h2>
-  <p>Give a family of four 360,000 airline miles. One premium round trip uses all of them. So do five 72,000-mile round trips.</p>
-  <p>Each trip in this example takes five PTO days and costs $1,600 out of pocket. Taking all five takes 25 PTO days and $8,000. Try cutting either budget in the planner.</p>
-  ${button('/planner/', 'Explore the five-trip demo')}</div>
-  <div class="travel-graphic">
-    <div class="trip-bar"><p>Premium strategy <strong>1 trip</strong></p><div aria-hidden="true"><span class="premium"></span></div><small>7 destination days · 28 person-days · 10¢ CPP</small></div>
-    <div class="trip-bar"><p>Exploration strategy <strong>5 trips</strong></p><div aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><small>35 destination days · 140 person-days · 1.5¢ CPP</small></div>
-    <p class="fine">Controlled scenario with distinct dates, sufficient seats and equal utility per trip. Illustrative fares.</p>
-  </div>
-</div></section>
-<section class="section wrap" id="tools">
-  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> Travel calculators</p><h2>Get more out of your points.</h2><p>Count the real cost, define the experiences you care about and see what each choice leaves on the table.</p></div>
-  <div class="tool-cards">${tools.map(([slug, label, desc], i) => `<a class="tool-card" href="/${slug}/"><span class="tool-icon" aria-hidden="true">${['⇄', '▥', '↪', '✦', '$', '▦'][i]}</span><h3>${label}</h3><p>${desc}</p>${arrow}</a>`).join('')}</div>
-</section>`
-
-const methodology = `
-<div class="wrap article">
-<nav class="article-nav" aria-label="On this page"><a href="#proofs">The proofs</a><a href="#metrics">The metrics</a><a href="#optimization">Exact planning</a><a href="#privacy">Data and privacy</a></nav>
-<section id="proofs"><h2>When the price ratio picks the worse trip</h2>
-<h3>Sticker prices can move independently of utility</h3>
-<p>For quoted cash fare <var>r</var> and award fees <var>f</var> in dollars, with <var>p</var> partner miles spent, <code>CPP = 100 × (r − f) / p</code>. Holding the trip, its fees, resource costs and acceptable alternative fixed gives <code>∂CPP/∂r = 100/p &gt; 0</code> while <code>∂U/∂r = 0</code>. In the experiment, a $500, $5,000 or $20,000 label on the same 50,000-mile award gives 1¢, 10¢ or 40¢. The experience and resources stay fixed. A change in the fare you would actually buy is a separate change to the inputs.</p>
-<h3>CPP can choose a Pareto-dominated option</h3>
-<p>In the controlled <a href="/#proof">A/B example</a>, both trips have a $100 award fee and equal whole-trip cash costs, party size and time. A consumes 100,000 miles for 70 utility and earns 10¢ CPP. B gives 95 utility for 25,000 miles at 1.5¢ CPP. For these preferences and costs, choosing B improves utility and frees up points. Maximizing CPP picks A. A single such case disproves CPP as a universal objective.</p>
+<p>In this separate example, both trips have a $100 award fee and equal whole-trip cash costs, party size and time. A consumes 100,000 miles for 70 utility and earns 10¢ CPP. B gives 95 utility for 25,000 miles at 1.5¢ CPP. For these preferences and costs, choosing B improves utility and frees up points. Maximizing CPP picks A. A single such case disproves CPP as a universal objective.</p>
 <h3>Maximizing CPP trip by trip can lose the year</h3>
 <p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/">Run the controlled portfolio.</a></p>
 <p>CPP still helps you compare paying cash with using miles for the same product. Check the fare you would actually consider, fees, comparable dates, bags and flexibility. Cabin comfort can matter in its own right.</p></section>
@@ -100,9 +110,9 @@ const methodology = `
 </section></div>`
 
 const guide: Record<string, string> = {
-  compare: 'If both trips were free and you had the time, which would you want more? Tap a feeling or give each trip a score out of 100.',
+  compare: 'Enter your balance and two round-trip prices in miles. See how many trips each cabin buys.',
   'vacation-yield': 'Enter your balance, party size and round-trip miles per person. You can add a transfer bonus if you have one.',
-  'opportunity-cost': 'Use the same currency, travelers and trip scope for every entry. If an economy trip was already in the plan, the upgrade consumes only the points above it.',
+  'opportunity-cost': 'If you’re already flying economy, only the extra miles count toward the upgrade. Try this Columbus to Boston example.',
   'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
   'trip-cost': 'Replace the example amounts with your trip totals. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
   planner: 'One premium trip or five adventures? Change your miles, cash or days off and see what fits. You can also plan with up to 16 trips of your own.'
@@ -111,8 +121,8 @@ const guide: Record<string, string> = {
 const examples = {
   compare: {
     title: 'Award flight comparison and CPP calculator',
-    question: 'How can a 1.5¢ redemption beat a 10¢ redemption?',
-    answer: 'Suppose a $10,100 ticket costs 100,000 miles plus $100, and a $475 ticket costs 25,000 miles plus $100. For the same travelers, cash and time, a destination score of 95 for the second trip beats 70 for the first. You get 38 experience units per 10,000 miles versus 7. Try changing the cabin and acceptable cash fare to see what comfort costs.'
+    question: 'What does the upgrade cost in trips?',
+    answer: 'On an example Columbus to Boston round trip, first class costs 30,000 miles and economy costs 10,000. Spending 20,000 extra miles on the upgrade gives up two more economy tickets. The extra weekends still need time, cash and seats.'
   },
   'vacation-yield': {
     title: 'Airline miles and transfer bonus calculator',
@@ -122,7 +132,7 @@ const examples = {
   'opportunity-cost': {
     title: 'Points and cabin upgrade opportunity cost calculator',
     question: 'How many other flights does a cabin upgrade cost?',
-    answer: 'If the family would spend 72,000 miles in economy or 480,000 in premium, the upgrade consumes 408,000 extra miles. At 72,000 miles per alternative family airfare, that covers five whole airfares with 48,000 miles left. Count the full 480,000 only when you would otherwise skip the original flight.'
+    answer: 'A 30,000-mile first-class ticket costs 20,000 miles more than the 10,000-mile economy ticket. That difference buys two additional economy round trips at the same price.'
   },
   'destination-profile': {
     title: 'Personal travel preferences and destination score calculator',
@@ -142,12 +152,12 @@ const examples = {
 }
 
 export const pages = [
-  { slug: '', title: 'Travel rewards calculators and vacation planner', description: 'Test the cents per point illusion, compare award flights and plan a year of travel around your points, cash budget and vacation days.', body: home },
+  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'See how 30,000 miles buy one first-class trip or three economy trips from Columbus to Boston. Compare your own award flights and plan your travel year.', body: home },
   ...tools.map(([slug, label, description]) => ({
     slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
-      <h1>${slug === 'planner' ? 'Optimize your year.' : label}</h1><p>${guide[slug]}</p></div></section>
+      <h1>${slug === 'planner' ? 'Optimize your year.' : slug === 'compare' ? 'Is the upgrade worth it?' : label}</h1><p>${guide[slug]}</p></div></section>
       <div class="wrap tool-body">${tool(slug)}
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
@@ -179,13 +189,13 @@ export function pageHtml(page: typeof pages[number], site: string, assets: { js:
 <meta name="theme-color" content="#18221e">${indexable ? `<link rel="canonical" href="${escape(url)}"><meta property="og:url" content="${escape(url)}">` : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
-<meta property="og:image" content="${escape(site)}/assets/social.jpg"><meta property="og:image:alt" content="A hiker overlooks a dark green Nordic fjord">
+<meta property="og:image" content="${escape(site)}/assets/social.jpg"><meta property="og:image:alt" content="First class or three economy trips from Columbus to Boston">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 ${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>` : ''}
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets.css}">${page.slug !== 'methodology' && page.slug !== '404' ? `<script type="module" src="${assets.js}"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
-${logo}<nav aria-label="Main navigation">${nav('/#experiment', 'The experiment')}${nav('/#tools', 'Calculators')}${nav('/methodology/', 'Methodology')}</nav>
+${logo}<nav aria-label="Main navigation">${nav('/compare/', 'Compare seats')}${nav('/#tools', 'All tools')}${nav('/methodology/', 'How it works')}</nav>
 ${button('/planner/', 'Plan my year')}
 </div></header><main id="main">${page.body}</main>
 <footer class="site-footer"><div class="wrap footer-inner">

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="520" viewBox="0 0 850 520" fill="none">
+  <title>Boston Harbor, the Custom House Tower and sailboats</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#93cfce"/><stop offset=".74" stop-color="#f7e6b3"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#68b3ad"/><stop offset="1" stop-color="#205c5d"/>
+    </linearGradient>
+    <pattern id="windows" width="10" height="15" patternUnits="userSpaceOnUse">
+      <path d="M2 0v9" stroke="#16383b" stroke-width="4" opacity=".52"/>
+    </pattern>
+    <pattern id="glass" width="7" height="11" patternUnits="userSpaceOnUse">
+      <path d="M1 0v10" stroke="#dfedcf" stroke-width="2" opacity=".38"/>
+    </pattern>
+    <pattern id="panes" width="5" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#fff2bf" stroke-width="2" opacity=".54"/>
+    </pattern>
+    <clipPath id="scene"><path d="M36 411Q65 353 159 321Q211 298 222 230C251 36 530 -55 693 91Q729 124 744 187C775 273 850 305 850 382L812 458 728 486 411 507 91 466Z"/></clipPath>
+    <g id="yacht">
+      <path d="M0 0h105l-14 11H18Z" fill="#153d3d"/><path d="M8 0h92l-5 4H17Z" fill="#ce6b43"/>
+      <path d="M57 -129V0" stroke="#163b3c" stroke-width="2.4"/>
+      <path d="M54 -117L4 -9H54Z" fill="#fffbdf"/><path d="M49 -96L4 -9H13Z" fill="#efbb81"/>
+      <path d="M61 -110Q92 -59 96 -13L61 -8Z" fill="#fff3ca"/>
+      <path d="M57 -129L33 -124L57 -119Z" fill="#d25d37"/>
+      <path d="M-5 18h100M14 24h39M63 24h44M-15 32h65" stroke="#fff0bc" stroke-width="2.6" opacity=".76"/>
+    </g>
+    <g id="row">
+      <path d="M0 12L17 0L37 12V62H0Z" fill="#df8658"/><path d="M37 12H70V62H37Z" fill="#964e3a"/>
+      <path d="M0 12L17 0H53L70 12Z" fill="#274c49"/><path d="M0 12L17 0L37 12Z" fill="#fbb476"/>
+      <path d="M3 17H35V60H3Z" fill="url(#windows)"/><path d="M39 16H68V62H39Z" fill="url(#panes)"/>
+      <path d="M19 0V-8H24V1M56 5V-5H61V7" fill="#a85439"/>
+    </g>
+  </defs>
+  <g clip-path="url(#scene)">
+    <path fill="url(#sky)" d="M0 0h850v430H0z"/>
+    <circle cx="398" cy="208" r="125" fill="#ffbf66"/>
+    <circle cx="398" cy="208" r="110" fill="#ffcd73"/>
+    <path d="M140 222H385L335 215H301Q273 184 241 207L193 203ZM529 129H753L699 121H660Q640 100 618 119H584Z" fill="#fff5d6" opacity=".94"/>
+    <path d="M525 173H693M256 232H391M430 178H492M173 245H315" stroke="#fff6da" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 361L102 325L180 312L234 314L321 288L377 313L441 291L569 304L740 270L850 322V405H0Z" fill="#80aaa0"/>
+    <path d="M108 367V330H191V304H222V274H238V255H266V318H300V248H325V304H391V261H425V305H480V231H540V299H616V204H651V281H702V240H744V302H770V289H807V332H850V402H108Z" fill="#588e8b"/>
+    <!-- Back Bay and the financial district -->
+    <path d="M327 342V209L368 190V342Z" fill="#669d93"/><path d="M368 190L384 197V342H368Z" fill="#264e51"/>
+    <path d="M328 211L367 193V342H328Z" fill="url(#glass)"/>
+    <path d="M307 342V254H350V342Z" fill="#e3ab73"/><path d="M308 257H348V338H308Z" fill="url(#windows)"/>
+    <path d="M400 342V226H411V213H444V226H456V342Z" fill="#284f50"/><path d="M401 228H445V342H401Z" fill="url(#glass)"/>
+    <path d="M270 324V277H308V342H270Z" fill="#39716d"/><path d="M272 280H302V335H272Z" fill="url(#panes)"/>
+    <path d="M581 339V185L633 174L651 197V339Z" fill="#2a5557"/><path d="M581 185L633 174V340H581Z" fill="#488581"/>
+    <path d="M581 188L632 177V340H581Z" fill="url(#glass)"/>
+    <path d="M708 347V243H730V229H764V347Z" fill="#325f5d"/><path d="M719 247H758V337H719Z" fill="url(#glass)"/>
+    <path d="M647 353V223H696V353Z" fill="#ebb977"/><path d="M650 229H694V347H650Z" fill="url(#windows)"/>
+    <path d="M696 223L708 234V347H696Z" fill="#a46243"/>
+    <path d="M462 343V273L488 261L511 273V343Z" fill="#b86543"/><path d="M463 280H505V338H463Z" fill="url(#panes)"/>
+    <!-- Custom House Tower -->
+    <path d="M502 347V259H508V231H515V168H562V231H569V259H576V347Z" fill="#ffce89"/>
+    <path d="M544 169H562V231H569V259H576V347H544Z" fill="#c4794b"/>
+    <path d="M519 166L537 96L556 166Z" fill="#22635f"/><path d="M537 96L556 166H542Z" fill="#193e41"/>
+    <path d="M537 107V83" stroke="#164345" stroke-width="2"/>
+    <path d="M511 173V166H566V173M510 220V213H566V220M504 235V230H571V235M499 265V257H579V265" fill="#284c48"/>
+    <path d="M516 243H542V255H516ZM516 274H545V347H516ZM554 274H572V343H554Z" fill="url(#windows)"/>
+    <circle cx="530" cy="193" r="12.5" fill="#fff2cb" stroke="#2a4841" stroke-width="3"/>
+    <path d="M530 185V193L537 197" stroke="#173734" stroke-width="2.6"/>
+    <ellipse cx="554" cy="193" rx="5" ry="12" fill="#f5c477" stroke="#3e5746" stroke-width="2.5"/>
+    <!-- Tree line and wharves -->
+    <path d="M0 374V349Q106 317 211 339Q228 310 250 330Q273 304 303 331Q338 331 370 340Q399 302 427 336Q486 314 516 343L688 333Q701 309 741 332Q781 303 805 321L850 344V386Z" fill="#284f47"/>
+    <use href="#row" transform="translate(220 319) scale(.76)"/>
+    <use href="#row" transform="translate(274 319) scale(.76)"/>
+    <use href="#row" transform="translate(327 319) scale(.76)"/>
+    <use href="#row" transform="translate(381 319) scale(.76)"/>
+    <use href="#row" transform="translate(435 319) scale(.76)"/>
+    <use href="#row" transform="translate(576 302)"/>
+    <use href="#row" transform="translate(647 302)"/>
+    <use href="#row" transform="translate(718 302)"/>
+    <path d="M0 362H850V377H0Z" fill="#143c39"/>
+    <path d="M0 371H850V520H0Z" fill="url(#sea)"/>
+    <path d="M274 372H462L510 380H399L446 391H350L371 402L314 405L231 381H322ZM585 374H833L782 382H697L722 398H576L619 386Z" fill="#dfbf87" opacity=".64"/>
+    <path d="M80 382H210M165 394H294M400 386H492M320 417H407M424 403H540M698 407H843M175 425H276M296 444H484M368 465H540M585 422H706M597 444H710M787 401H880M112 412H160" stroke="#bee2c8" stroke-width="4" stroke-linecap="round"/>
+    <path d="M85 403H170M504 390H570M160 443H282M360 430H430M524 412H583M437 477H572M713 450H804M612 469H847M665 394H736" stroke="#1c5b5b" stroke-width="5" stroke-linecap="round"/>
+    <use href="#yacht" transform="translate(489 410) scale(.44)"/>
+    <use href="#yacht" transform="translate(293 402) scale(.3)"/>
+  </g>
+  <use href="#yacht" transform="translate(146 425) scale(1.19)"/>
+  <use href="#yacht" transform="translate(627 439) scale(.88)"/>
+  <path d="M354 153Q362 151 370 159Q374 149 386 148M397 133Q405 131 411 137Q416 129 424 129M733 209Q742 202 754 213Q761 198 775 198" stroke="#183d3a" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- A dashed great-circle flight path -->
+  <path d="M19 263C-2 91 245 29 404 81" stroke="#386b64" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10"/>
+  <g transform="translate(416 77) rotate(16) scale(1.08)" fill="#193d3b">
+    <path d="M0 -4H39L9 -42H21L67 -4H91Q110 0 110 6Q109 11 92 11H65L23 45H12L38 11L-1 9L-13 21H-20L-11 3L-20 -19H-12Z"/>
+    <path d="M0 0H92L105 4L90 4H1Z" fill="#e99858"/>
+  </g>
+</svg>
