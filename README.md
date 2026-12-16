@@ -28,13 +28,13 @@ Set `CHROMIUM_PATH` if you want to use a compatible Chromium already installed o
 
 ## Cloudflare Workers Static Assets
 
-The production Worker is `experiences-per-point`. To check the Git integration, open **Workers & Pages → experiences-per-point → Settings → Build** in the [Cloudflare dashboard](https://dash.cloudflare.com/). Connect the GitHub repository if needed.
+The production Worker is `experiences-per-point`. Check **Workers & Pages → experiences-per-point → Settings → Builds → Production** in the [Cloudflare dashboard](https://dash.cloudflare.com/). If the project reports a disconnected Git account, use **Manage** beside **Git repository** to check the Cloudflare Workers and Pages app's access to this repository on GitHub.
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
 | Root directory | Repository root |
-| Build command | Leave blank. Wrangler runs `npm run build` from `wrangler.jsonc`. |
+| Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 | Environment variables | Leave empty for this Worker's default hostname |
 
