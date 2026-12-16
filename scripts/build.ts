@@ -61,10 +61,12 @@ await writeFile('dist/404.html', pageHtml({
   body: '<section class="page-heading"><div class="wrap"><h1>Page not found.</h1><p>Head back to the <a href="/#tools">travel calculators</a>.</p></div></section>'
 }, site.origin, assets, false))
 await writeFile('dist/robots.txt', indexable
-  ? `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`
+  ? `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\nSitemap: ${site.origin}/sitemap.txt\n`
   : 'User-agent: *\nAllow: /\n')
 if (indexable) {
-  const urls = pages.map(({ slug }) => `<url><loc>${escape(site.origin)}/${slug ? slug + '/' : ''}</loc></url>`)
-  await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`)
+  const urls = pages.map(({ slug }) => `${site.origin}/${slug ? slug + '/' : ''}`)
+  await writeFile('dist/sitemap.txt', urls.join('\n') + '\n')
+  const entries = urls.map(url => `<url><loc>${escape(url)}</loc></url>`)
+  await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`)
 }
 console.log(`Built ${pages.length} static pages${indexable ? ' with public canonical URLs and a sitemap' : ' for preview'}.`)

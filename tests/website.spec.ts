@@ -189,11 +189,21 @@ test('public SEO files and static pages work without JavaScript', async ({ brows
   const canonical = home.match(/<link rel="canonical" href="([^"]+)">/)?.[1]
   if (canonical) {
     const origin = new URL(canonical).origin
-    expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`)
-    const sitemap = await request.get('/sitemap.xml')
-    expect(sitemap.ok()).toBe(true)
-    for (const route of routes) expect(await sitemap.text()).toContain(`<loc>${origin}${route}</loc>`)
+    const expected = routes.map(route => origin + route)
+    for (const [file, type] of [['sitemap.xml', 'application/xml'], ['sitemap.txt', 'text/plain']]) {
+      expect(robots.split('\n')).toContain(`Sitemap: ${origin}/${file}`)
+      const sitemap = await request.get('/' + file, { maxRedirects: 0 })
+      expect(sitemap.status()).toBe(200)
+      expect(sitemap.headers()['content-type']).toContain(type)
+      const body = await sitemap.text()
+      if (file === 'sitemap.txt') expect(body).toBe(expected.join('\n') + '\n')
+      else expect([...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])).toEqual(expected)
+    }
   } else {
+    expect(robots).not.toContain('Sitemap:')
+    for (const file of ['sitemap.xml', 'sitemap.txt']) {
+      expect((await request.get('/' + file)).status()).toBe(404)
+    }
     expect(home).toContain('noindex,follow')
     expect(home).not.toContain('data-cf-beacon')
   }

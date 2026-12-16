@@ -40,9 +40,9 @@ The production Worker is `experiences-per-point`. Check **Workers & Pages → ex
 
 With Workers Builds connected, each push to `main` triggers a new production deployment. Wrangler publishes only the static assets in `dist`, including a custom 404 page and the response headers in `_headers`.
 
-Workers Builds supplies `WORKERS_CI` and `WORKERS_CI_BRANCH`. Production uses the Worker's public address for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set the build variable `SITE_URL` to the new HTTPS origin if you use a custom domain or fork this project. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit the sitemap. Cloudflare Pages builds can still derive an origin from `CF_PAGES_URL`.
+Workers Builds supplies `WORKERS_CI` and `WORKERS_CI_BRANCH`. Production uses the Worker's public address for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set the build variable `SITE_URL` to the new HTTPS origin if you use a custom domain or fork this project. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit both sitemap formats. Cloudflare Pages builds can still derive an origin from `CF_PAGES_URL`.
 
-After deployment, check all eight routes and [the public sitemap](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml).
+After deployment, check all eight routes and both [XML](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml) and [plain-text](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.txt) sitemaps. Both are generated from the same public routes and advertised in `robots.txt`. If Search Console reports a read error, inspect the affected URL with **Test live URL** and check **Page fetch**. The text version provides an alternative submission URL. An HTTP 200 alone does not confirm that Google processed the file or indexed the pages.
 
 Production pages include the public Cloudflare Web Analytics beacon. View aggregate visits and loading performance in [Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics). The browser tests intercept the script so automated checks do not inflate traffic. The site never passes calculator fields or saved plans to the beacon.
 
