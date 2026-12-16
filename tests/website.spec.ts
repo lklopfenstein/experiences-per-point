@@ -182,6 +182,10 @@ for (const route of routes) {
 test('public SEO files and static pages work without JavaScript', async ({ browser, request }) => {
   const home = await (await request.get('/')).text()
   const robots = await (await request.get('/robots.txt')).text()
+  const googleFile = 'googlee9ebbae56a03d212.html'
+  const verification = await request.get('/' + googleFile, { maxRedirects: 0 })
+  expect(verification.status()).toBe(200)
+  expect(await verification.text()).toBe('google-site-verification: ' + googleFile)
   const canonical = home.match(/<link rel="canonical" href="([^"]+)">/)?.[1]
   if (canonical) {
     const origin = new URL(canonical).origin
