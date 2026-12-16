@@ -215,7 +215,7 @@ export function planner(root: HTMLElement) {
       ${numberField(p + 'layovers', 'Layovers per direction', t.layovers)}
       ${textField(p + 'group', 'Exclusive group (optional)', t.group)}
       </div>${checkbox(p + 'accessible', 'Meets accessibility needs', t.accessible)}</details>
-      <button type="button" class="subtle" data-action="remove-trip" data-index="${i}" aria-label="Remove ${esc(t.title || 'untitled trip')}">Remove trip</button></details>`
+      <button type="button" class="subtle" data-action="remove-trip" data-index="${i}" aria-label="Remove trip · ${esc(t.title || 'untitled trip')}">Remove trip</button></details>`
     }).join('')}</div>
     <button type="button" data-action="add-trip"${trips.length >= MAX_TRIPS ? ' disabled' : ''}>Add candidate trip</button>
     </section></div>
@@ -275,6 +275,7 @@ export function planner(root: HTMLElement) {
       root.querySelector<HTMLElement>(`[data-trip-title="${i}"]`)!.textContent = label
       const option = (field(root, 'force') as HTMLSelectElement).options[i + 1]
       option.textContent = label
+      root.querySelector(`[data-action="remove-trip"][data-index="${i}"]`)!.setAttribute('aria-label', 'Remove trip · ' + label)
     }
   })
   root.addEventListener('submit', event => {

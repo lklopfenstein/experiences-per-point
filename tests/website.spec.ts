@@ -126,6 +126,7 @@ test('a traveler can enter a new cash-paid candidate in a blank plan', async ({ 
   await page.getByLabel('PTO days available').fill('4')
   await page.getByRole('button', { name: 'Add candidate trip' }).click()
   await page.getByLabel('Trip name').fill('Weekend in Chicago')
+  await expect(page.getByRole('button', {name: 'Remove trip · Weekend in Chicago'})).toBeVisible()
   await page.getByLabel('Destination', { exact: true }).fill('Chicago')
   await page.getByLabel('Start date').fill('2027-04-10')
   await page.getByLabel('End date (inclusive)').fill('2027-04-12')
@@ -161,6 +162,11 @@ for (const route of routes) {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    if (route === '/planner/') {
+      await page.locator('[data-trip="1"] > summary').click()
+      await page.locator('[data-trip="1"] .extras > summary').click()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    }
     await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: typeof import('axe-core') }).axe
