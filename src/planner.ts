@@ -1,4 +1,5 @@
-import { goals, MAX_TRIPS, objective, optimize, validateBudget, type Budget, type Goal, type Plan, type Trip } from './optimizer.ts'
+import { bindRatings, ratingField } from './ratings.ts'
+import { sharedRating, goals, MAX_TRIPS, objective, optimize, validateBudget, type Budget, type Goal, type Plan, type Trip } from './optimizer.ts'
 import { portfolioDemo } from './sample.ts'
 import { cash, checkbox, checked, esc, field, metric, money, notice, num, numberField, numeric, raw, safeLoad, selectField, setLocal, textField } from './ui.ts'
 
@@ -25,6 +26,7 @@ export function validExport(value: unknown): value is Export {
   const names = new Set(budget.currencies.map(c => c.name))
   return trips.every(t => record(t) && strings(t, ['id', 'title', 'destination', 'start', 'end', 'origin', 'group'])
     && typeof t.id === 'string' && /^[\w-]{1,60}$/.test(t.id) && numbers(t, ['days', 'pto', 'score', 'comfort', 'novelty', 'layovers'])
+    && (t.partnerScore == null || (typeof t.partnerScore === 'number' && Number.isInteger(t.partnerScore) && t.partnerScore >= 0 && t.partnerScore <= 100))
     && (t.cash === null || numbers(t, ['cash'])) && (t.seats === null || numbers(t, ['seats']))
     && ['entered', 'estimate', 'unavailable'].includes(String(t.availability)) && typeof t.accessible === 'boolean'
     && Array.isArray(t.travelers) && t.travelers.length <= 100 && t.travelers.every(p => typeof p === 'string' && p.length <= 180)
@@ -57,6 +59,7 @@ function planSummary(plan: Plan, scenario: Scenario, dates = true) {
 }
 
 export function planner(root: HTMLElement) {
+  bindRatings(root)
   const stored = safeLoad(key, validExport)
   let state = stored?.scenario ?? portfolioDemo()
 
@@ -80,7 +83,9 @@ export function planner(root: HTMLElement) {
         start: s(p + 'start'), end: s(p + 'end'), days: n(p + 'days'), pto: n(p + 'pto'),
         cash: cash(root, p + 'cash'),
         points: Object.fromEntries(currencies.map((c, index) => [c.name, n(p + 'cost' + index)])),
-        score: n(p + 'score'), comfort: n(p + 'comfort'), novelty: n(p + 'novelty'), seats,
+        score: n(p + 'score'),
+        partnerScore: s(p + 'partnerScore') || !field(root, p + 'partnerScore').validity.valid ? n(p + 'partnerScore') : null,
+        comfort: n(p + 'comfort'), novelty: n(p + 'novelty'), seats,
         availability: s(p + 'availability') as Trip['availability'],
         accessible: checked(root, p + 'accessible'), origin: s(p + 'origin'), layovers: n(p + 'layovers'), group: s(p + 'group')
       }
@@ -96,12 +101,17 @@ export function planner(root: HTMLElement) {
 
   function renderResult(scenario: Scenario) {
     const result = root.querySelector<HTMLElement>('#plan-results')!
+    const summary = root.querySelector<HTMLElement>('[data-plan-now]')!
     const { trips, budget, force } = scenario
     try {
       const { best, forced, excluded, alternatives, feasibleCount } = optimize(trips, budget, force)
       const forcedTrip = find(trips, force)
       const planTitle = best.ids.length ? 'Best feasible plan' : 'No trips selected'
       const bestGoal = objective(best, budget.goal)
+      summary.innerHTML = `<strong>${best.ids.length} ${best.ids.length === 1 ? 'trip' : 'trips'} · ${num(best.days)} destination days</strong>
+        <span>${money(best.cash)} spent · ${num(best.pto)} PTO days · ${num(best.utility)} total experience</span>
+        ${forced && forcedTrip ? `<span>Require ${esc(forcedTrip.title)} → ${forced.ids.length} ${forced.ids.length === 1 ? 'trip' : 'trips'} · ${num(forced.days)} destination days</span>` : ''}
+        <a href="#plan-results">See the full plan ↓</a>`
       const exact = `Exact search · ${num(feasibleCount, 0)} feasible combinations · ${budget.scenario ? 'Scenario mode' : 'User-entered availability'}`
       const bestNote = !best.ids.length ? notice(feasibleCount > 1
         ? 'The empty plan wins under the chosen scores and tie-break. Eligible trips can still be included in a forced plan.'
@@ -127,6 +137,7 @@ export function planner(root: HTMLElement) {
       ${excluded.size ? `<section class="panel alternatives"><h2>Why candidates were left out</h2><ul class="exclusions">${trips.filter(t => excluded.has(t.id)).map(t =>
         `<li><strong>${esc(t.title || 'Untitled trip')}</strong><span>${esc(excluded.get(t.id))}</span></li>`).join('')}</ul></section>` : ''}`
     } catch (error) {
+      summary.textContent = 'Check your inputs to update the plan.'
       result.innerHTML = notice(error instanceof Error ? error.message : 'Check your planner inputs.')
     }
   }
@@ -143,24 +154,29 @@ export function planner(root: HTMLElement) {
     const { budget: b, trips, force } = state
     root.innerHTML = `<form aria-label="Annual vacation planner" novalidate>
     <div class="toolbar">
-    <div><strong>Start with your own options or explore the controlled example.</strong>
+    <div><strong>In the demo, try cutting your days off from 25 to 10.</strong>
     <p>Demo prices and availability are illustrative. Enter USD and whole-party totals.</p></div>
     <div class="actions"><button type="button" data-action="demo">Load five-trip demo</button>
     <button type="button" data-action="blank">Start a blank plan</button></div>
     </div><p class="feedback" role="status"></p>
-    <div class="planner-inputs">
-    <section class="panel"><h2>Points, cash and time</h2>
+    <section class="panel budget-bar"><div>
+    <h2>What fits this year?</h2>
     <div class="fields">${numberField('cash', 'Annual cash budget ($)', asDollars(b.cash), dollars)}
-    ${numberField('reserve', 'Cash to keep in reserve ($)', asDollars(b.cashReserve), dollars)}
+    ${b.currencies.map((c,i) => numberField('c'+i+'balance', (c.name || 'Currency '+(i+1)) + ' balance', c.balance)).join('')}
     ${numberField('pto', 'PTO days available', b.pto, { step: .5 })}
-    ${selectField('goal', 'Optimize for', b.goal, Object.entries(goals))}</div>
+    ${selectField('goal', 'Optimize for', b.goal, Object.entries(goals))}</div></div>
+    <div class="dark live-plan" data-plan-now aria-live="polite"></div></section>
+    <div class="planner-inputs">
+    <section class="panel"><h2>Fine-tune your plan</h2>
+    <p class="fine" data-floor></p>
+    <details data-reserves><summary>Currencies and reserves</summary>
+    ${numberField('reserve', 'Cash to keep in reserve ($)', asDollars(b.cashReserve), dollars)}
     <h3>Points balances</h3>
-    ${b.currencies.map((currency, i) => `<fieldset><legend>Currency ${i + 1}</legend><div class="fields currency-fields">
+    ${b.currencies.map((currency, i) => `<fieldset><legend>Currency ${i + 1}</legend><div class="fields">
       ${textField(`c${i}name`, 'Currency name', currency.name)}
-      ${numberField(`c${i}balance`, 'Balance', currency.balance)}
       ${numberField(`c${i}reserve`, 'Reserve', currency.reserve)}</div>
       <button type="button" class="subtle" data-action="remove-currency" data-index="${i}" aria-label="Remove currency ${i + 1}">Remove currency</button></fieldset>`).join('')}
-    <button type="button" data-action="add-currency"${b.currencies.length >= 8 ? ' disabled' : ''}>Add points currency</button>
+    <button type="button" data-action="add-currency"${b.currencies.length >= 8 ? ' disabled' : ''}>Add points currency</button></details>
     <details class="preferences"><summary>Travel preferences and limits</summary><div class="fields">
     ${numberField('minScore', 'Minimum destination score (0–100)', b.minScore, allowScore)}
     ${numberField('minDays', 'Minimum destination days', b.minDays)}
@@ -174,18 +190,23 @@ export function planner(root: HTMLElement) {
     </div>${checkbox('accessibleOnly', 'Require confirmed accessibility', b.accessibleOnly)}</details>
     </section>
     <section class="panel"><div class="section-bar"><h2>Candidate trips</h2><span class="fine">${trips.length} / ${MAX_TRIPS}</span></div>
-    <p class="fine">Use the same traveler aliases across trips to check overlaps. Use the same exclusive group for cash and award versions of one trip.</p>
+    <p class="fine">Open a trip to change its rating or cost. Add a second vote to use the lower rating for that trip.</p>
     <div class="trip-list">${trips.map((t, i) => {
       const p = `t${i}`
-      return `<details data-trip="${i}"><summary><span data-trip-title="${i}">${esc(t.title || 'Untitled trip')}</span><span class="fine">${esc(t.start || 'Dates needed')}</span></summary>
+      return `<details data-trip="${i}"><summary><span data-trip-title="${i}">${esc(t.title || 'Untitled trip')}</span><span class="fine"><span data-trip-date="${i}">${esc(t.start || 'Dates needed')}</span> · <span data-effective="${i}">${num(sharedRating(t))}</span>/100</span></summary>
       <div class="fields">
       ${textField(p + 'title', 'Trip name', t.title)}${textField(p + 'destination', 'Destination', t.destination)}
-      ${textField(p + 'travelers', 'Traveler aliases (comma separated)', t.travelers.join(', '))}
       ${textField(p + 'start', 'Start date', t.start, 'date')}${textField(p + 'end', 'End date (inclusive)', t.end, 'date')}
       ${numberField(p + 'days', 'Destination days', t.days)}${numberField(p + 'pto', 'PTO days', t.pto, { step: .5 })}
       ${numberField(p + 'cash', 'Whole-trip cash ($)', asDollars(t.cash), { ...dollars, placeholder: 'Unknown if blank' })}
       ${b.currencies.map((c, j) => numberField(p + 'cost' + j, `${c.name || 'Currency ' + (j + 1)} spent`, Object.hasOwn(t.points, c.name) ? t.points[c.name] : 0)).join('')}
-      ${numberField(p + 'score', 'Destination score (0–100)', t.score, allowScore)}
+      </div>
+      ${ratingField(p + 'score', 'Your rating (0–100)', t.score)}
+      ${numberField(p + 'partnerScore', 'Partner’s rating (optional)', t.partnerScore ?? null, {max: 100, placeholder: 'Solo if blank'})}
+      <details class="extras"${!b.scenario ? ' open' : ''}><summary>Travelers, seats and preferences</summary>
+      <p class="fine">Use matching aliases to check overlaps. Use the same exclusive group for cash and award versions of one trip.</p>
+      <div class="fields">
+      ${textField(p + 'travelers', 'Traveler aliases (comma separated)', t.travelers.join(', '))}
       ${numberField(p + 'comfort', 'Cabin comfort (0–100)', t.comfort, allowScore)}
       ${numberField(p + 'novelty', 'Novelty score (0–100)', t.novelty, allowScore)}
       ${numberField(p + 'seats', 'Seats available', t.seats, { max: 100, placeholder: 'Unknown if blank' })}
@@ -193,7 +214,7 @@ export function planner(root: HTMLElement) {
       ${textField(p + 'origin', 'Departure airport', t.origin)}
       ${numberField(p + 'layovers', 'Layovers per direction', t.layovers)}
       ${textField(p + 'group', 'Exclusive group (optional)', t.group)}
-      </div>${checkbox(p + 'accessible', 'Meets accessibility needs', t.accessible)}
+      </div>${checkbox(p + 'accessible', 'Meets accessibility needs', t.accessible)}</details>
       <button type="button" class="subtle" data-action="remove-trip" data-index="${i}" aria-label="Remove ${esc(t.title || 'untitled trip')}">Remove trip</button></details>`
     }).join('')}</div>
     <button type="button" data-action="add-trip"${trips.length >= MAX_TRIPS ? ' disabled' : ''}>Add candidate trip</button>
@@ -211,13 +232,42 @@ export function planner(root: HTMLElement) {
     <button type="button" data-action="export">Export JSON</button>
     <label class="button file-button secondary">Import JSON<input type="file" accept="application/json,.json" aria-label="Import JSON plan"></label>
     </div><p class="save-feedback" role="status"></p></section>`
+    updateLabels(state)
     renderResult(state)
+  }
+
+  function updateLabels(scenario: Scenario) {
+    const {budget, trips} = scenario
+    root.querySelector('[data-floor]')!.textContent = `Minimum rating ${num(budget.minScore)}/100 · ${money(budget.cashReserve)} cash reserved` +
+      budget.currencies.filter(c => c.reserve).map(c => ` · ${num(c.reserve)} ${c.name} reserved`).join('')
+    trips.forEach((trip, i) => {
+      root.querySelector(`[data-trip-date="${i}"]`)!.textContent = trip.start || 'Dates needed'
+      root.querySelector(`[data-effective="${i}"]`)!.textContent = num(sharedRating(trip))
+    })
   }
 
   root.addEventListener('input', event => {
     const input = event.target
     if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement) || !input.closest('form')) return
-    root.querySelector<HTMLElement>('.is-dirty')!.hidden = false
+    const next = read()
+    updateLabels(next)
+    const instant = next.trips.length <= 10
+    root.querySelector<HTMLElement>('.is-dirty')!.hidden = instant
+    if (instant) renderResult(next)
+    else {
+      root.querySelector('[data-plan-now]')!.textContent = 'Calculate again to update this large plan.'
+      root.querySelector('#plan-results')!.replaceChildren()
+    }
+    const currency = /^c(\d+)name$/.exec(input.name)
+    if (currency) {
+      const index = Number(currency[1])
+      const label = input.value.trim() || 'Currency '+(index + 1)
+      const setLabel = (name: string, text: string) => {
+        field(root, name).closest('label')!.querySelector('span')!.textContent = text
+      }
+      setLabel('c'+index+'balance', label+' balance')
+      next.trips.forEach((_,i) => setLabel('t'+i+'cost'+index, label+' spent'))
+    }
     const title = /^t(\d+)title$/.exec(input.name)
     if (title) {
       const i = Number(title[1])
@@ -258,6 +308,7 @@ export function planner(root: HTMLElement) {
         if (state.budget.currencies.length >= 8) return
         state.budget.currencies.push({ name: 'Points ' + (state.budget.currencies.length + 1), balance: 0, reserve: 0 })
         draw()
+        root.querySelector<HTMLDetailsElement>('[data-reserves]')!.open = true
         field(root, `c${state.budget.currencies.length - 1}name`).focus()
         break
       case 'remove-currency': {

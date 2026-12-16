@@ -36,7 +36,7 @@ const home = `
     <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The counterexample</p><h2>The 10¢ award loses.</h2>
     <p>Trip B costs a quarter of the points, scores higher for this traveler, and takes the same time and cash. CPP still puts Trip A first.</p>
     <p class="fine">Same currency, party size, trip length, other cash costs and feasibility. Illustrative prices.</p>
-    <a class="text-link" href="/compare/">Compare your own awards ${arrow}</a></div>
+    <a class="text-link" href="/compare/">Try Iceland with two different travelers ${arrow}</a></div>
     <div class="panel table-panel">
     <table><caption>Two group round-trip awards</caption><thead><tr><th scope="col">Metric</th><th scope="col">Trip A</th><th scope="col">Trip B</th></tr></thead>
     <tbody><tr><th scope="row">Sticker price</th><td>$10,100</td><td>$475</td></tr>
@@ -90,7 +90,7 @@ const methodology = `
 <dt>Trip cost and travel efficiency</dt><dd>Cash cost sums airfare or award fees, lodging, transport, meals, activities and other cash expenses. Generalized cost adds a user-selected valuation for each named points currency. Travel efficiency is <code>1,000 × DES / generalized dollars</code>. A hard cash budget still applies to actual cash independently of those valuations.</dd>
 </dl></section>
 <section id="optimization"><h2>What the annual optimizer can prove</h2>
-<p>The solver enumerates feasible combinations of up to 16 dated candidate trips. Each can appear once. Every combination must fit each points balance after its reserve, cash after its reserve, PTO, date overlaps for shared travelers, exclusive groups and your hard preferences. The default objective sums experience scores, optionally blended with cabin comfort. Other objectives count destination days, qualifying trips, or novelty scores. Count mode uses the minimum experience score you set.</p>
+<p>The solver enumerates feasible combinations of up to 16 dated candidate trips. Each can appear once. Every combination must fit each points balance after its reserve, cash after its reserve, PTO, date overlaps for shared travelers, exclusive groups and your hard preferences. The default objective sums experience scores, optionally blended with cabin comfort. If you add a partner’s rating, the lower rating is used for that trip’s minimum score check and experience contribution. Votes do not change the traveler list or seat requirements. Other objectives count destination days, qualifying trips, or novelty scores. Count mode uses the minimum experience score you set.</p>
 <p>Ties prefer higher total utility, then less cash, less PTO, then lower points use in your listed currency order, then more destination days, more trips and finally stable candidate identifiers. Point balances are never added across currencies. A Pareto alternative has no feasible rival with at least its utility and no more cash, PTO or points from any currency, plus one strict improvement. The planner shows selected alternatives from that frontier.</p>
 <p>Utility is subjective and additive. A repeat cap is available if revisits are less desirable. The model uses complete costs you enter, including separate already-owned partner and hotel point balances. Use the award comparison tool to calculate rounded transfer requirements first. Enter confirmed net source costs and existing miles used as separate costs. The solver does not schedule transfers, pool increments or credit leftover miles for later trips.</p>
 <p>Scenario mode can include estimates and unknown inventory if the resource costs are complete. Known seat shortages and unavailable trips are excluded in either mode. The results model what feasibly fits under your inputs. Availability and transfer rules can change before you book.</p></section>
@@ -100,12 +100,12 @@ const methodology = `
 </section></div>`
 
 const guide: Record<string, string> = {
-  compare: 'Start with full-party costs, then compare the experience you want, airfare points, cash, PTO and what those points could fund instead.',
-  'vacation-yield': 'The calculator divides spendable points by the rounded source cost of the whole party’s airfare. Set aside a points reserve before seeing how many full equivalents you have.',
+  compare: 'If both trips were free and you had the time, which would you want more? Tap a feeling or give each trip a score out of 100.',
+  'vacation-yield': 'Enter your balance, party size and round-trip miles per person. You can add a transfer bonus if you have one.',
   'opportunity-cost': 'Use the same currency, travelers and trip scope for every entry. If an economy trip was already in the plan, the upgrade consumes only the points above it.',
-  'destination-profile': 'Set importance weights that add up to 100%, then rate each dimension from 0 to 10. Rate the itinerary you are considering, including the season and the activities you can actually do.',
-  'trip-cost': 'Enter one cash charge in each category. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
-  planner: 'Start with the controlled six-trip demo or enter your own dates and costs. The exact solver checks up to 16 candidates, including cash-paid options.'
+  'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
+  'trip-cost': 'Replace the example amounts with your trip totals. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
+  planner: 'One premium trip or five adventures? Change your miles, cash or days off and see what fits. You can also plan with up to 16 trips of your own.'
 }
 
 const examples = {

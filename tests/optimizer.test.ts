@@ -126,3 +126,13 @@ test('seeded random instances match exhaustive bitmask search for every goal and
     }
   }
 })
+
+test('shared plans respect the lower rating for the floor and the objective', () => {
+  const trip = make('Iceland', 4, 99, { partnerScore: 22 })
+  const options = { ...baseBudget, minScore: 60 }
+  assert.equal(optimize([trip], options).best.ids.length, 0)
+  assert.equal(optimize([trip], baseBudget).best.utility, 22)
+  assert.equal(optimize([{ ...trip, partnerScore: 100 }], baseBudget).best.utility, 99)
+  assert.equal(optimize([{ ...trip, partnerScore: null }], baseBudget).best.utility, 99)
+  assert.equal(optimize([{ ...trip, partnerScore: 101 }], baseBudget).best.ids.length, 0)
+})

@@ -48,6 +48,14 @@ Production pages include the public Cloudflare Web Analytics beacon. View aggreg
 
 The root-level hexadecimal text file contains the public IndexNow ownership key. Keep that file available to participating search engines when submitting the URLs from the sitemap. Google Search Console uses its own site verification and sitemap submission process.
 
+## Personal ratings and quick comparisons
+
+The comparison starts with an illustrative Iceland and Lisbon choice. The same two awards have different appeal for two people. Travelers can tap one of five anchors (0, 25, 50, 75, 100) or enter an integer from 0 to 100. With two votes, Together uses the lower rating for each option. Both travelers should agree on the anchors. A score is a preference estimate and the ratios assume a consistent scale.
+
+The larger score identifies the preferred trip. The larger score per 10,000 miles identifies the more efficient use of miles. The minimum whole rating needed for A to beat B per mile is floor(B rating × A miles ÷ B miles) + 1. The quick tool assumes one program, equal party sizes and that both options are feasible. Optional cash values are net of fees. The detailed worksheet uses independent inputs and retains its own saved comparison.
+
+An optional second vote in the planner applies the same lower-rating rule to the minimum score and utility. It does not alter the actual traveler list. Previous version 1 plans without this field keep their original score. Up to ten options update live. For eleven to sixteen, use **Calculate best plan** to rerun the exact search.
+
 ## Calculations
 
 - **Airfare scope** defaults to the whole party, round trip. Enter both directions separately or choose an explicitly symmetric estimate. One-way results are labeled.
@@ -73,6 +81,7 @@ Browser storage is opt-in through the Save controls and can be cleared from each
 | --- | --- |
 | `src/math.ts` | Deterministic travel math |
 | `src/optimizer.ts` and `src/sample.ts` | Exact portfolio search and illustrative inputs |
+| `src/quick.ts` and `src/ratings.ts` | Quick comparison and personal rating inputs |
 | `src/calculators.ts` and `src/planner.ts` | Browser tools and JSON handling |
 | `src/pages.ts` and `src/styles.css` | Pre-rendered pages and site layout |
 | `scripts/build.ts` | Static build, bundled assets and SEO metadata |

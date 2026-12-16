@@ -1,3 +1,5 @@
+import { quickCompare } from './quick.ts'
+import { bindRatings, ratingField } from './ratings.ts'
 import { awardTotal, centsPerPoint, density, destinationScore, equivalents, generalizedCost, totalCash, transferCost, vacationYield } from './math.ts'
 import { bindLive, cash, checkbox, checked, cpp, esc, field, metric, money, notice, num, numberField, numeric, raw, resultBox, safeLoad, selectField, setLocal, textField } from './ui.ts'
 import { optimize, type Budget, type Trip } from './optimizer.ts'
@@ -114,13 +116,21 @@ function awardSummary(award: ReturnType<typeof readAward>) {
 }
 
 export function compare(root: HTMLElement) {
+  root.innerHTML = `<div data-quick></div>
+    <details class="advanced"><summary>Detailed comparison · Cash, PTO, transfers and saved awards</summary>
+    <div data-detailed></div></details>`
+  quickCompare(root.querySelector<HTMLElement>('[data-quick]')!)
+  detailedCompare(root.querySelector<HTMLElement>('[data-detailed]')!)
+}
+
+function detailedCompare(root: HTMLElement) {
   const storageKey = 'epp-compare-v1'
   const notes = [
     { prefix: 'a', title: 'Trip A', cabin: 'Premium', points: 25000, retail: 10100, fees: 100, des: 70, comfort: 95 },
     { prefix: 'b', title: 'Trip B', cabin: 'Economy', points: 6250, retail: 475, fees: 100, des: 95, comfort: 45 }
   ]
   root.innerHTML = `<form aria-label="Compare two awards">
-    <div class="toolbar"><p>Illustrative starting values · USD · Full party unless a field says per person</p>
+    <div class="toolbar"><p>Separate worksheet · Starts with your saved comparison or sample values · USD</p>
     <div class="actions"><button type="button" data-save>Save comparison</button><button type="button" data-reset>Clear save and reset</button></div></div>
     <p class="feedback" role="status"></p>
     <div class="panel compact fields">
@@ -252,15 +262,21 @@ export function yieldTool(root: HTMLElement) {
   <form class="panel" aria-label="Vacation yield inputs"><h2>Airfare and balance</h2>
   <div class="fields">${numberField('party', 'Travelers', 4, parties)}${numberField('balance', 'Available points balance', 200000)}
   ${numberField('reserve', 'Points to keep in reserve', 0)}</div>
-  ${awardFields('y', 18000, true)}
+  ${awardFields('y', 18000)}
+  <button type="button" data-bonus>Try a hypothetical 125% bonus</button>
   <p class="fine">Repeated airfare assumes each transfer is rounded independently. For an award that mixes existing miles with a transfer, this tool shows the first airfare.</p>
   </form>${resultBox('How far could it go?')}</div>`
   const bonusInput = field(root, 'ybonus')
   const bonusRange = document.createElement('div')
   bonusRange.className = 'bonus-range'
-  bonusRange.innerHTML = '<label>Explore a bonus scenario <input name="bonusRange" type="range" min="0" max="1000" step="0.01" value="125"></label>'
+  bonusRange.innerHTML = '<label>Explore a bonus scenario <input name="bonusRange" type="range" min="0" max="1000" step="0.01" value="0"></label>'
   bonusInput.closest('label')!.after(bonusRange)
   const range = field(root, 'bonusRange')
+  root.querySelector('[data-bonus]')!.addEventListener('click', () => {
+    (field(root, 'yuseTransfer') as HTMLInputElement).checked = true
+    range.value = '125'
+    range.dispatchEvent(new Event('input', { bubbles: true }))
+  })
   range.addEventListener('input', () => {
     bonusInput.value = range.value
     field(root, 'ystatus').value = 'scenario'
@@ -281,7 +297,8 @@ export function yieldTool(root: HTMLElement) {
       return
     }
     const result = vacationYield(balance, reserve, award.result.source)!
-    outputs(root).innerHTML = tileGroup(metric('Complete airfare equivalents', num(result.whole, 0))
+    outputs(root).innerHTML = notice(`You can cover ${num(result.whole, 0)} round-trip ${result.whole === 1 ? 'airfare' : 'airfares'} for your whole group.`)
+      + tileGroup(metric('Complete airfare equivalents', num(result.whole, 0))
       + metric('Points per airfare', num(award.result.source, 0), award.currency)
       + metric('Points left', num(result.left, 0), `includes ${num(reserve, 0)} in reserve`)
       + metric('Airfares per 100,000 points', num(result.per100k)))
@@ -292,12 +309,13 @@ export function yieldTool(root: HTMLElement) {
 export function opportunity(root: HTMLElement) {
   root.innerHTML = `<div class="calculator-layout">
   <form class="panel" aria-label="Opportunity cost inputs"><h2>Comparable awards</h2><div class="fields">
-  ${textField('currency', 'Points currency for all entries', 'Airline miles')}${numberField('party', 'Travelers in every award', 4, parties)}
-  ${selectField('scope', 'Scope for every entry', 'round', [['round', 'Round-trip airfare'], ['one', 'One-way airfare']])}
   ${numberField('premium', 'Selected or premium points', 480000)}
   ${numberField('baseline', 'Base cabin points', 72000)}
   ${numberField('alternative', 'Alternative airfare points', 72000, { min: 1 })}
-  </div><p class="fine">Enter total points for everyone. An upgrade comparison assumes the base cabin was already in your plan.</p>
+  </div><details><summary>Travelers, currency and direction</summary><div class="fields">
+  ${textField('currency', 'Points currency for all entries', 'Airline miles')}${numberField('party', 'Travelers in every award', 4, parties)}
+  ${selectField('scope', 'Scope for every entry', 'round', [['round', 'Round-trip airfare'], ['one', 'One-way airfare']])}
+  </div></details><p class="fine">Enter total points for everyone. An upgrade comparison assumes the base cabin was already in your plan.</p>
   </form>${resultBox('What else could you buy?')}</div>`
   bindLive(root, () => {
     const premium = numeric(root, 'premium')
@@ -312,7 +330,8 @@ export function opportunity(root: HTMLElement) {
     const total = equivalents(premium, alternative)!
     const extra = equivalents(premium, alternative, base)!
     const scope = raw(root, 'scope') === 'one' ? 'one-way airfares' : 'round-trip airfares'
-    outputs(root).innerHTML = tileGroup(metric('Total alternative equivalents', num(total.ratio, 4), `${total.whole} whole + ${num(total.left, 0)} ${currency}`)
+    outputs(root).innerHTML = notice(`${extra.difference < 0 ? 'The savings could cover' : 'The extra points could cover'} ${num(extra.whole, 0)} other ${extra.whole === 1 ? 'airfare' : 'airfares'} for the same group.`)
+      + tileGroup(metric('Total alternative equivalents', num(total.ratio, 4), `${total.whole} whole + ${num(total.left, 0)} ${currency}`)
       + metric('Incremental equivalents', num(extra.ratio, 4), `${extra.whole} whole + ${num(extra.left, 0)} ${currency}`)
       + metric('Incremental points', num(extra.difference, 0), currency))
       + notice(`Each equivalent represents one of the entered alternative ${scope} for ${party}. ${extra.difference < 0 ? 'The selected option saves points versus the baseline.' : 'Each additional trip still needs cash, time and availability.'}`)
@@ -326,6 +345,30 @@ const validProfile = (value: unknown): value is number[] => Array.isArray(value)
   && destinationScore(value, dimensions.map(() => 10)) === 100
 
 export function profile(root: HTMLElement) {
+  root.innerHTML = `<div class="calculator-layout">
+    <form class="panel" aria-label="Quick rating">
+      <h2>Would you go?</h2><p>Imagine the trip is paid for and you have the time. Tap a feeling or type a number from 0 to 100.</p>
+      ${ratingField('quickScore', 'Your trip rating', null)}
+    </form>
+    <section class="panel result-box"><h2>Your personal score</h2><div data-personal aria-live="polite"></div>
+    <a class="text-link" href="/compare/">Try two travelers’ ratings ↗</a></section>
+  </div>
+  <details class="advanced"><summary>Build a score from six travel preferences</summary>
+    <p>Set weights totaling 100% and rate each aspect from 0 to 10. This gives you a second way to estimate your score.</p>
+    <div data-weighted></div></details>`
+  const form = root.querySelector('form')!
+  bindRatings(form)
+  bindLive(form, () => {
+    const value = numeric(form, 'quickScore')
+    root.querySelector('[data-personal]')!.innerHTML = value === null
+      ? notice('Pick a feeling to start. Use the same scale for every trip you compare.')
+      : tileGroup(metric('Experience score', num(value), 'out of 100')) +
+        notice('Use this rating in your comparison or annual plan. A different traveler can give the same trip a different score.')
+  })
+  weightedProfile(root.querySelector<HTMLElement>('[data-weighted]')!)
+}
+
+function weightedProfile(root: HTMLElement) {
   const weights = safeLoad(profileStorage, validProfile) ?? profileDefaults
   root.innerHTML = `<div class="calculator-layout">
   <form class="panel" aria-label="Destination score inputs"><h2>What matters to you?</h2>
@@ -367,6 +410,7 @@ export function tripCost(root: HTMLElement) {
   root.innerHTML = `<div class="calculator-layout">
   <form class="panel" aria-label="Trip cost inputs"><h2>Whole-party cash</h2><div class="fields">
   ${categories.map(([name, title, value]) => numberField(name, title, value, dollar)).join('')}
+  </div><details data-costs><summary>Compare paying cash and using points</summary><div class="fields">
   ${numberField('cashFare', 'Cash booking airfare ($)', 500, dollar)}
   ${numberField('cashHotel', 'Cash booking lodging ($)', 800, dollar)}</div>
   <h3>Points used and your valuations</h3><div class="fields">
@@ -375,14 +419,23 @@ export function tripCost(root: HTMLElement) {
   <label class="field"><span>Airfare value sensitivity (¢)</span><input name="valueRange" type="range" min="0" max="10" step=".01" value="1"></label>
   ${textField('hotelName', 'Lodging points currency', 'Hotel points')}${numberField('hotelPoints', 'Points used for lodging', 0)}
   ${numberField('hotelValue', 'Hotel value (¢ per point)', .6, { max: 100, step: .01 })}
-  ${numberField('des', 'Experience score (0–100)', 90, score)}</div></form>
+  ${numberField('des', 'Experience score (0–100)', 90, score)}</div></details></form>
   ${resultBox('The full bill')}</div>`
   const ranger = field(root, 'valueRange')
   ranger.addEventListener('input', () => { field(root, 'airValue').value = ranger.value })
   field(root, 'airValue').addEventListener('input', () => { if (numeric(root, 'airValue') !== null) ranger.value = field(root, 'airValue').value })
-  bindLive(root, () => {
+  const extra = root.querySelector<HTMLDetailsElement>('[data-costs]')!
+  extra.addEventListener('toggle', render)
+  bindLive(root, render)
+  function render() {
     const components = categories.map(([name]) => cash(root, name))
     const actual = totalCash(components)
+    if (!extra.open) {
+      outputs(root).innerHTML = tileGroup(metric('Actual cash', money(actual))) +
+        notice(actual === null ? 'Enter every actual cash component. Use zero only for an expense that does not apply.'
+          : 'This is the cash you need for everyone. Open the points comparison to include the value of your miles.')
+      return
+    }
     const hypothetical = totalCash([cash(root, 'cashFare'), cash(root, 'cashHotel'), ...components.slice(2)])
     const air = numeric(root, 'airPoints')
     const hotel = numeric(root, 'hotelPoints')
@@ -404,5 +457,5 @@ export function tripCost(root: HTMLElement) {
         : notice('Enter both points amounts and a name for each currency used. The same currency needs the same valuation.'))
       + (actual === null ? notice('Enter every actual cash component. Use zero only for an expense that does not apply.') : '')
       + notice('The cash alternative uses the comparator airfare and lodging with all other costs held fixed. Point valuations are your own assumptions.')
-  })
+  }
 }

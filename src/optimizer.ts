@@ -16,6 +16,7 @@ export type Trip = {
   cash: number | null
   points: Points
   score: number
+  partnerScore?: number | null
   comfort: number
   novelty: number
   seats: number | null
@@ -66,6 +67,7 @@ export function objective(plan: Plan, goal: Goal) {
 
 const key = (value: string) => value.trim().toLowerCase()
 const currencySet = (budget: Budget) => new Set(budget.currencies.map(c => c.name))
+export const sharedRating = (trip: Trip) => Math.min(trip.score, trip.partnerScore ?? trip.score)
 const scoreInput = (n: number) => validInt(n) && n <= 100
 const halfDays = (n: number) => validInt(n * 2)
 
@@ -88,11 +90,11 @@ function exclusion(trip: Trip, budget: Budget, currencies: Set<string>) {
   if (!validInt(trip.days, 1) || trip.days > tripLength || !halfDays(trip.pto) || trip.pto > tripLength) return 'Check destination days and PTO against trip dates.'
   if (trip.cash === null || !validInt(trip.cash)) return 'Whole-trip cash cost is missing or invalid.'
   if (Object.entries(trip.points).some(([currency, cost]) => !currencies.has(currency) || !validInt(cost))) return 'Check the points costs and currency names.'
-  if (![trip.score, trip.comfort, trip.novelty].every(scoreInput) || !validInt(trip.layovers)) return 'Enter valid scores and layovers.'
+  if (![trip.score, trip.partnerScore ?? trip.score, trip.comfort, trip.novelty].every(scoreInput) || !validInt(trip.layovers)) return 'Enter valid scores and layovers.'
   if (trip.availability === 'unavailable') return 'Award or lodging is unavailable.'
   if (trip.seats !== null && (!validInt(trip.seats) || trip.seats < new Set(trip.travelers.map(key)).size)) return 'Insufficient seats for the party.'
   if (!budget.scenario && (trip.availability !== 'entered' || trip.seats === null)) return 'Availability or rules are estimates or unknown. Use scenario mode to include.'
-  if (trip.score < budget.minScore) return 'Below your minimum experience score.'
+  if (sharedRating(trip) < budget.minScore) return 'Below your minimum experience score.'
   if (trip.comfort < budget.minComfort) return 'Below your minimum cabin comfort.'
   if (trip.days < budget.minDays) return 'Below your minimum destination stay.'
   if (trip.layovers > budget.maxLayovers) return 'Too many layovers.'
@@ -185,7 +187,7 @@ export function optimize(trips: Trip[], budget: Budget, forcedId = '') {
       selected.push(trip.id)
       visits.set(destination, prior + 1)
       uses[i].forEach((cost, j) => points[j] += cost)
-      visit(i + 1, mask | (1 << i), utilityUnits + trip.score * (100 - weight) + trip.comfort * weight,
+      visit(i + 1, mask | (1 << i), utilityUnits + sharedRating(trip) * (100 - weight) + trip.comfort * weight,
         novelty + trip.novelty, days + trip.days, personDays + trip.days * travelers[i].size, cash + trip.cash!, pto + trip.pto)
       uses[i].forEach((cost, j) => points[j] -= cost)
       visits.set(destination, prior)
