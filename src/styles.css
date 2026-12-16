@@ -411,3 +411,47 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .route-intro > p:last-child { text-wrap:pretty; }
   .flight-table td { overflow-wrap:anywhere; }
 }
+
+/* Recurring earnings and transfer timing */
+#long-game { background:#e8eee0; margin-top:1.45rem; padding-block:clamp(2rem,4.6vw,4rem); }
+.year-layout { display:grid; max-width:1130px; grid-template-columns:minmax(0,1fr) minmax(0,.98fr); gap:clamp(1.5rem,5vw,5rem); align-items:center; }
+.year-copy h2 { font-size:clamp(2.2rem,4vw,3.3rem); color:#14312b; max-width:17ch; margin-bottom:1rem; }
+.year-copy p:not(.eyebrow) { font-size:1.02rem; color:#344940; line-height:1.55; }
+.year-copy p:last-child { margin:0; }
+.year-copy h3 { margin-top:1.55rem; margin-bottom:.45rem; }
+.year-copy a, .year-card a { color:#1a594a; text-underline-offset:.18rem; font-weight:750; }
+.year-example { border-left:3px solid #6b8b63; padding-left:.8rem; }
+.year-card { background:var(--paper); padding:clamp(1rem,2vw,1.6rem); box-shadow:0 10px 24px #27372610; border-radius:16px; border:1px solid #d5decd; }
+.year-card h3 { font-size:clamp(1.24rem,2vw,1.58rem); margin-bottom:1rem; }
+.year-options { display:flex; justify-content:space-between; flex-wrap:wrap; gap:0 .5rem; }
+.year-options button { padding:.25rem 0; background:none; color:#205e50; font-weight:750; font-size:.86rem; min-height:42px; border:none; text-decoration:underline; text-underline-offset:.18rem; }
+.year-card .fields { margin-bottom:.2rem; }
+.year-card [data-card="2"] { margin-top:.55rem; }
+.year-results { margin-top:.55rem; border-radius:10px; background:#14312b; color:var(--cream); padding:1rem 1.18rem; font-variant-numeric:tabular-nums; }
+.year-total { font:800 1.33rem/1.3 var(--heading); letter-spacing:-.035em; margin-bottom:.75rem; }
+.earning-row { display:flex; gap:.5rem; justify-content:space-between; align-items:center; padding:.65rem 0; border-top:1px solid #496358; line-height:1.4; font-size:.96rem; }
+.earning-row > div:last-child { text-align:right; }
+.earning-row strong { font-size:1.17rem; font-weight:750; letter-spacing:-.025em; }
+.earning-row + .earning-row strong { color:var(--lime); }
+.earning-row small { display:block; color:#c8dcd2; font-size:.82rem; }
+.year-goal { font-size:.92rem; margin:0; padding-top:.8rem; border-top:1px solid #496358; line-height:1.5; }
+.year-goal + .year-goal { margin-top:.8rem; }
+.year-card details { margin:.6rem 0; padding:.25rem 0; border:0; background:transparent; }
+.year-card summary { color:#265d4f; font-size:.94rem; }
+.year-card .fine { margin:.45rem 0 0; line-height:1.5; }
+.earn-link { font-size:.92rem; }
+@media (max-width:850px) {
+  .year-layout { grid-template-columns:1fr; max-width:620px; gap:0; }
+  .year-copy { display:contents; }
+  .year-copy h2 { max-width:none; }
+  .year-card { grid-row:5; margin:.5rem 0; }
+}
+@media(max-width:480px) {
+  .year-copy p:not(.eyebrow) { font-size:.96rem; }
+  .year-options button { font-size:.8rem; }
+  .year-results { padding:.9rem; }
+  .year-total { font-size:1.2rem; }
+  .earning-row { font-size:.86rem; }
+  .earning-row strong { font-size:1rem; }
+  .earning-row small { font-size:.75rem; }
+}

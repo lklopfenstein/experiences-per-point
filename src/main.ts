@@ -1,3 +1,4 @@
+import { setupAnnual } from './annual.ts'
 import { cabinDemo } from './cabins.ts'
 import { compare, illusion, opportunity, profile, tripCost, yieldTool } from './calculators.ts'
 import { planner } from './planner.ts'
@@ -22,3 +23,6 @@ if (demo) {
   addEventListener('hashchange', openExperiment)
   openExperiment()
 }
+
+const annual = document.querySelector<HTMLElement>('#long-game')
+if (annual) setupAnnual(annual)

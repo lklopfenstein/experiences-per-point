@@ -1,3 +1,4 @@
+import { annualSection } from './annual.ts'
 import { boston, bostonMath, cabinBoard } from './cabins.ts'
 const brand = 'Experiences Per Point'
 export const tools = [
@@ -38,6 +39,7 @@ const home = `
   </div>
   <div class="flight-actions">${bostonMath}${button('/compare/', 'Try my own miles')}</div>
 </section>
+${annualSection}
 <section class="wrap simple-tools" id="tools">
   <h2>What are you planning?</h2>
   <div class="pathways">
@@ -69,6 +71,10 @@ const methodology = `
 <p>On the <a href="/">Columbus to Boston example</a>, 30,000 miles buy one first-class round trip or three economy round trips. Both cabins have an $11.20 fee. The $611.20 first-class fare gives 2¢ per mile. The $111.20 economy fare gives 1¢. The upgrade alone costs 20,000 miles, enough for two additional economy round trips.</p>
 <p>For each cabin, take the smallest of three counts. How many whole round trips can your miles buy? How many weekends are free? How many trips can you pay for after including fees, hotels, food and other costs? With $400 per trip and $1,200 available, three fit if you have the time. With just one weekend either cabin works.</p>
 <p>These are illustrative prices for the same traveler on the same route with repeat availability. Counting trips assumes you want each trip. A better seat can be worth it to you, especially when comfort or accessibility makes travel possible.</p>
+<h3 id="annual-earnings">Can you repeat the trip next year?</h3>
+<p>The <a href="/#long-game">annual points estimate</a> starts each year at zero. Use recurring earnings from a normal year or multiply monthly eligible spending by the average points per dollar and by 12. Round down to whole points for each card. Pool two cards only if your program allows it. Exclude welcome bonuses, existing balances and one-time promotions. Spending estimates assume the same mix of purchases and an earn rate that accounts for caps. Stick to the purchases you would make anyway and consider annual fees and interest separately.</p>
+<p>For a 10,000-mile round trip, 1:1 transfers need 10,000 card points. A hypothetical 25% bonus cuts that to 8,000. Earning 24,000 points each year then covers two standard round trips or three with the bonus. For each booking, round the required transfer up to a whole 1,000-point step. Multiply that cost by your trip goal to work backward. Divide annual earnings by that cost and round down to count whole fares. Leftover card points are shown separately. The annual comparison excludes prior balances and residual airline miles. The five-year view starts at zero and carries forward unused flexible points. It divides five years of earnings by the standard per-trip cost and counts whole trips. It assumes no expiration, no bonuses and stable rates. At 24,000 points a year, that’s 120,000 points for 12 trips at 10,000 each.</p>
+<p>This example assumes the same award price, transfer terms and available seats for every trip. An offer may end before your next booking. The airlines suggested are places to compare prices. Routes, eligible transfer partners and rates depend on your airport, program and dates. Use the <a href="/vacation-yield/">transfer calculator</a> for other ratios or limits.</p>
 <h3>Sticker prices can move independently of utility</h3>
 <p>For quoted cash fare <var>r</var> and award fees <var>f</var> in dollars, with <var>p</var> partner miles spent, <code>CPP = 100 × (r − f) / p</code>. Holding the trip, its fees, resource costs and acceptable alternative fixed gives <code>∂CPP/∂r = 100/p &gt; 0</code> while <code>∂U/∂r = 0</code>. In the experiment, a $500, $5,000 or $20,000 label on the same 50,000-mile award gives 1¢, 10¢ or 40¢. The experience and resources stay fixed. A change in the fare you would actually buy is a separate change to the inputs.</p>
 <h3 id="proof">CPP can choose a Pareto-dominated option</h3>
@@ -152,13 +158,13 @@ const examples = {
 }
 
 export const pages = [
-  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'See how 30,000 miles buy one first-class trip or three economy trips from Columbus to Boston. Compare your own award flights and plan your travel year.', body: home },
+  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'Compare first class with three economy trips to Boston. Estimate annual points from everyday spending and see what a transfer bonus could buy.', body: home },
   ...tools.map(([slug, label, description]) => ({
     slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
       <h1>${slug === 'planner' ? 'Optimize your year.' : slug === 'compare' ? 'Is the upgrade worth it?' : label}</h1><p>${guide[slug]}</p></div></section>
-      <div class="wrap tool-body">${tool(slug)}
+      <div class="wrap tool-body">${slug === 'vacation-yield' || slug === 'planner' || slug === 'compare' ? '<p class="earn-link"><a class="text-link" href="/#long-game">How many points can I earn every year? ↗</a></p>' : ''}${tool(slug)}
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),

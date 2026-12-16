@@ -48,6 +48,12 @@ Production pages include the public Cloudflare Web Analytics beacon. View aggreg
 
 The root-level hexadecimal text file contains the public IndexNow ownership key. Keep that file available to participating search engines when submitting the URLs from the sitemap. Google Search Console uses its own site verification and sitemap submission process. Keep `public/googlee9ebbae56a03d212.html` and the corresponding 200 rewrite in `public/_redirects` in place for ongoing ownership checks. The rewrite serves Google's exact filename without the usual Cloudflare redirect to an extensionless URL.
 
+## Earning and using points every year
+
+The [long game](https://experiences-per-point.lklopfenstein.workers.dev/#long-game) compares a baseline year with a hypothetical bonus. Enter yearly points or estimate them from recurring monthly spend and an average earn rate on one or two cards. Only combine cards whose points can be pooled. The model excludes sign-up incentives, one-time promotions and carried balances. It assumes the earnings are available when booking. It does not forecast award inventory, recommend cards or look up live transfer deals.
+
+The default example earns 24,000 flexible points from $1,000 per month at 2 points per dollar. A 10,000-mile fare needs 10,000 points at 1:1 or 8,000 points with a hypothetical 25% bonus. The tool rounds each separate transfer up to a 1,000-point block, shows how many whole airfares fit and works backward from a target trip count. Residual airline miles do not reduce subsequent bookings. A separate five-year estimate carries unused flexible points forward at the regular rate, assuming unchanged earnings, fares and transfer rules with no expiration. Cash and time remain separate constraints in the annual planner.
+
 ## Personal ratings and quick comparisons
 
 The homepage compares Columbus (CMH) to Boston (BOS) round trips on the same flights. For one traveler, the sample first-class quote is 30,000 miles or $611.20. Economy is 10,000 miles or $111.20. Each award has an $11.20 fee. That yields 2¢ versus 1¢ per mile, but the same 30,000 miles cover one versus three round trips. Repeat availability, destinations you want to revisit, enough time and $400 per trip including the fee are assumptions, not live inventory or fare estimates.
@@ -83,6 +89,7 @@ Browser storage is opt-in through the Save controls and can be cleared from each
 
 | Path | Purpose |
 | --- | --- |
+| `src/annual.ts` | Recurring earnings, baseline and transfer bonus scenarios |
 | `src/cabins.ts` | Same-route example, mileage comparison and whole-trip limits |
 | `src/math.ts` | Deterministic travel math |
 | `src/optimizer.ts` and `src/sample.ts` | Exact portfolio search and illustrative inputs |
