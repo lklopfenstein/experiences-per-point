@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { actualDate, dominates, MAX_TRIPS, objective, optimize, type Budget, type Goal, type Trip } from '../src/optimizer.ts'
-import { portfolioDemo } from '../src/sample.ts'
+import { portfolioDemo, weekendDemo } from '../src/sample.ts'
 
 const { budget: exampleBudget, trips: exampleTrips } = portfolioDemo()
 const baseBudget: Budget = { ...exampleBudget, minScore: 0, maxRepeats: 0, scenario: false, pto: 40, cash: 1000,
@@ -135,4 +135,18 @@ test('shared plans respect the lower rating for the floor and the objective', ()
   assert.equal(optimize([{ ...trip, partnerScore: 100 }], baseBudget).best.utility, 99)
   assert.equal(optimize([{ ...trip, partnerScore: null }], baseBudget).best.utility, 99)
   assert.equal(optimize([{ ...trip, partnerScore: 101 }], baseBudget).best.ids.length, 0)
+})
+
+test('100,000 miles for two buys five Boston weekends or three with the upgrade', () => {
+  const { budget, trips, force } = weekendDemo()
+  const { best, forced } = optimize(trips, budget, force)
+  assert.equal(best.ids.length, 5)
+  assert.deepEqual(best.points, [100000])
+  assert.equal(best.cash, 400000)
+  assert.equal(best.pto, 5)
+  assert.equal(forced?.ids.length, 3)
+  assert.deepEqual(forced?.points, [100000])
+  assert.ok(forced?.ids.includes(force))
+  assert.ok(!forced?.ids.includes('E1'))
+  assert.equal(optimize(trips, { ...budget, pto: 1 }).best.ids.length, 1)
 })

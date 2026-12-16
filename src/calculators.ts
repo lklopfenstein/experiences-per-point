@@ -1,3 +1,4 @@
+import { annualDefault } from './sample.ts'
 import { boston, cabinCalculator } from './cabins.ts'
 import { quickCompare } from './quick.ts'
 import { bindRatings, ratingField } from './ratings.ts'
@@ -274,10 +275,10 @@ function detailedCompare(root: HTMLElement) {
 export function yieldTool(root: HTMLElement) {
   root.innerHTML = `<div class="calculator-layout">
   <form class="panel" aria-label="Vacation yield inputs"><h2>Airfare and balance</h2>
-  <div class="fields">${numberField('party', 'Travelers', 4, parties)}${numberField('balance', 'Available points balance', 200000)}
+  <div class="fields">${numberField('party', 'Travelers', 1, parties)}${numberField('balance', 'Available points balance', annualDefault)}
   ${numberField('reserve', 'Points to keep in reserve', 0)}</div>
-  ${awardFields('y', 18000)}
-  <button type="button" data-bonus>Try a hypothetical 125% bonus</button>
+  ${awardFields('y', boston.economy)}
+  <button type="button" data-bonus>Try a 25% bonus</button>
   <p class="fine">Repeated airfare assumes each transfer is rounded independently. For an award that mixes existing miles with a transfer, this tool shows the first airfare.</p>
   </form>${resultBox('How far could it go?')}</div>`
   const bonusInput = field(root, 'ybonus')
@@ -288,7 +289,7 @@ export function yieldTool(root: HTMLElement) {
   const range = field(root, 'bonusRange')
   root.querySelector('[data-bonus]')!.addEventListener('click', () => {
     (field(root, 'yuseTransfer') as HTMLInputElement).checked = true
-    range.value = '125'
+    range.value = '25'
     range.dispatchEvent(new Event('input', { bubbles: true }))
   })
   range.addEventListener('input', () => {
@@ -312,11 +313,11 @@ export function yieldTool(root: HTMLElement) {
     }
     const result = vacationYield(balance, reserve, award.result.source)!
     outputs(root).innerHTML = notice(`You can cover ${num(result.whole, 0)} round-trip ${result.whole === 1 ? 'airfare' : 'airfares'} for your whole group.`)
-      + tileGroup(metric('Complete airfare equivalents', num(result.whole, 0))
-      + metric('Points per airfare', num(award.result.source, 0), award.currency)
+      + tileGroup(metric('Full round trips', num(result.whole, 0))
+      + metric('Points for one round trip', num(award.result.source, 0), award.currency)
       + metric('Points left', num(result.left, 0), `includes ${num(reserve, 0)} in reserve`)
-      + metric('Airfares per 100,000 points', num(result.per100k)))
-      + awardSummary(award) + notice('Airfare equivalents assume the same fare repeats. They do not cover lodging, other cash, PTO or award availability.')
+      + metric('Round trips per 100,000 points', num(result.per100k)))
+      + awardSummary(award) + notice('This assumes you can find the same fare again. Check seat availability, hotel costs, fees and days off before booking.')
   })
 }
 

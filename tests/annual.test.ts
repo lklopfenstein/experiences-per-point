@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { annualFares, fiveYears, recurringPoints } from '../src/annual.ts'
 
 test('recurring spending estimates annual points without a starting balance', () => {
-  assert.equal(recurringPoints(1000, 200), 24000)
-  assert.equal(recurringPoints(350, 150), 6300)
-  assert.equal(recurringPoints(13, 123), 191)
+  assert.equal(recurringPoints(50000, 200), 100000)
+  assert.equal(recurringPoints(4200, 150), 6300)
+  assert.equal(recurringPoints(156, 123), 191)
   assert.equal(recurringPoints(0, 200), 0)
   assert.equal(recurringPoints(-1, 200), null)
   assert.equal(recurringPoints(1000, 12.5), null)
@@ -30,4 +30,10 @@ test('five ordinary years carry unused flexible points forward', () => {
   assert.equal(fiveYears(0,10000)?.whole,0)
   assert.equal(fiveYears(-5,10000),null)
   assert.equal(fiveYears(24000,0),null)
+})
+
+test('100,000 points fund 10 individual tickets or 12 with a 25% bonus', () => {
+  assert.deepEqual(annualFares(100000, 10000, 12, 0), {count:10, left:0, perTrip:10000, target:120000})
+  assert.deepEqual(annualFares(100000, 10000, 12, 2500), {count:12, left:4000, perTrip:8000, target:96000})
+  assert.equal(fiveYears(100000, 10000)?.whole, 50)
 })

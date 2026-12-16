@@ -72,8 +72,9 @@ const methodology = `
 <p>For each cabin, take the smallest of three counts. How many whole round trips can your miles buy? How many weekends are free? How many trips can you pay for after including fees, hotels, food and other costs? With $400 per trip and $1,200 available, three fit if you have the time. With just one weekend either cabin works.</p>
 <p>These are illustrative prices for the same traveler on the same route with repeat availability. Counting trips assumes you want each trip. A better seat can be worth it to you, especially when comfort or accessibility makes travel possible.</p>
 <h3 id="annual-earnings">Can you repeat the trip next year?</h3>
-<p>The <a href="/#long-game">annual points estimate</a> starts each year at zero. Use recurring earnings from a normal year or multiply monthly eligible spending by the average points per dollar and by 12. Round down to whole points for each card. Pool two cards only if your program allows it. Exclude welcome bonuses, existing balances and one-time promotions. Spending estimates assume the same mix of purchases and an earn rate that accounts for caps. Stick to the purchases you would make anyway and consider annual fees and interest separately.</p>
-<p>For a 10,000-mile round trip, 1:1 transfers need 10,000 card points. A hypothetical 25% bonus cuts that to 8,000. Earning 24,000 points each year then covers two standard round trips or three with the bonus. For each booking, round the required transfer up to a whole 1,000-point step. Multiply that cost by your trip goal to work backward. Divide annual earnings by that cost and round down to count whole fares. Leftover card points are shown separately. The annual comparison excludes prior balances and residual airline miles. The five-year view starts at zero and carries forward unused flexible points. It divides five years of earnings by the standard per-trip cost and counts whole trips. It assumes no expiration, no bonuses and stable rates. At 24,000 points a year, that’s 120,000 points for 12 trips at 10,000 each.</p>
+<p>The <a href="/#long-game">annual points estimate</a> starts each year at zero. Use recurring earnings from a normal year or multiply eligible spending for the year by the average points per dollar. Round down to whole points for each card. Pool two cards only if your program allows it. Exclude welcome bonuses, existing balances and one-time promotions. Spending estimates assume the same mix of purchases and an earn rate that accounts for caps. Stick to the purchases you would make anyway and consider annual fees and interest separately.</p>
+<p>For a 10,000-mile round trip, 1:1 transfers need 10,000 card points. A hypothetical 25% bonus cuts that to 8,000. 100,000 points cover 10 round trips at the usual rate. With the bonus, 12 round trips use 96,000 points and leave 4,000 on the card. For each booking, round the required transfer up to a whole 1,000-point step. Multiply that cost by your trip goal to work backward. Divide annual earnings by that cost and round down to count whole fares. Leftover card points are shown separately. The annual comparison excludes prior balances and residual airline miles. The five-year view starts at zero and carries forward unused flexible points. It divides five years of earnings by the standard per-trip cost and counts whole trips. It assumes no expiration, no bonuses and stable rates. At 100,000 points a year, that’s 500,000 points for 50 round trips at 10,000 each.</p>
+<p>For the <a href="/#hotels">hotel example</a>, spend 20,000 of the same 100,000 card points on a stay. The remaining 80,000 cover eight 10,000-point round trips at the regular rate. Use the actual cost in card points after any conversion. If you pay with a separate hotel balance, enter zero card points. Check the cash cost of each option separately.</p>
 <p>This example assumes the same award price, transfer terms and available seats for every trip. An offer may end before your next booking. The airlines suggested are places to compare prices. Routes, eligible transfer partners and rates depend on your airport, program and dates. Use the <a href="/vacation-yield/">transfer calculator</a> for other ratios or limits.</p>
 <h3>Sticker prices can move independently of utility</h3>
 <p>For quoted cash fare <var>r</var> and award fees <var>f</var> in dollars, with <var>p</var> partner miles spent, <code>CPP = 100 × (r − f) / p</code>. Holding the trip, its fees, resource costs and acceptable alternative fixed gives <code>∂CPP/∂r = 100/p &gt; 0</code> while <code>∂U/∂r = 0</code>. In the experiment, a $500, $5,000 or $20,000 label on the same 50,000-mile award gives 1¢, 10¢ or 40¢. The experience and resources stay fixed. A change in the fare you would actually buy is a separate change to the inputs.</p>
@@ -88,7 +89,7 @@ const methodology = `
     <tr class="table-accent"><th scope="row">Experience per 10k points</th><td>7</td><td>38</td></tr></tbody></table></div>
 <p>In this separate example, both trips have a $100 award fee and equal whole-trip cash costs, party size and time. A consumes 100,000 miles for 70 utility and earns 10¢ CPP. B gives 95 utility for 25,000 miles at 1.5¢ CPP. For these preferences and costs, choosing B improves utility and frees up points. Maximizing CPP picks A. A single such case disproves CPP as a universal objective.</p>
 <h3>Maximizing CPP trip by trip can lose the year</h3>
-<p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/">Run the controlled portfolio.</a></p>
+<p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/">Try the Family of four example.</a></p>
 <p>CPP still helps you compare paying cash with using miles for the same product. Check the fare you would actually consider, fees, comparable dates, bags and flexibility. Cabin comfort can matter in its own right.</p></section>
 <section id="metrics"><h2>What each metric measures</h2>
 <h3>Who gets to give Iceland a 99?</h3>
@@ -121,7 +122,7 @@ const guide: Record<string, string> = {
   'opportunity-cost': 'If you’re already flying economy, only the extra miles count toward the upgrade. Try this Columbus to Boston example.',
   'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
   'trip-cost': 'Replace the example amounts with your trip totals. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
-  planner: 'One premium trip or five adventures? Change your miles, cash or days off and see what fits. You can also plan with up to 16 trips of your own.'
+  planner: 'Ten tickets can mean five trips for two. See what happens if you fly first class on the first trip.'
 }
 
 const examples = {
@@ -132,8 +133,8 @@ const examples = {
   },
   'vacation-yield': {
     title: 'Airline miles and transfer bonus calculator',
-    question: 'How many round trips can 200,000 points cover?',
-    answer: 'For four travelers at 18,000 miles each, a round trip takes 72,000 miles. With a hypothetical 125% bonus on a 1:1 transfer, each group airfare needs 32,000 source points. A 200,000-point balance covers six such airfares with 8,000 points left. Lodging, meals and time off can still limit the trips you take.'
+    question: 'How many round trips can 100,000 points cover?',
+    answer: 'If a ticket costs 10,000 miles, you can fly 10 times. With a 25% transfer bonus, the same ticket takes 8,000 card points. You can fly 12 times and keep 4,000 points. This assumes the usual rate is one mile per card point and you can use the offer for all the tickets.'
   },
   'opportunity-cost': {
     title: 'Points and cabin upgrade opportunity cost calculator',
@@ -153,7 +154,7 @@ const examples = {
   planner: {
     title: 'Annual vacation optimizer for points, cash and PTO',
     question: 'What changes when my travel budget shrinks?',
-    answer: 'In the illustrative plan, 360,000 airline miles, $8,000 and 25 PTO days cover five trips worth 450 utility points. Cut cash to $3,200 or PTO to 10 days and only two fit. Require the premium option to see how many destination days and how much utility you give up under your own limits.'
+    answer: 'In the Boston example, two economy tickets cost 20,000 miles. With 100,000 miles, you can take five trips. Fly first class once for 60,000 miles and you have enough left for two economy trips. That’s three trips instead of five. Each weekend also needs $800 and one day off.'
   }
 }
 
@@ -164,7 +165,7 @@ export const pages = [
     description: description + ' Free travel rewards tools from Experiences Per Point.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
       <h1>${slug === 'planner' ? 'Optimize your year.' : slug === 'compare' ? 'Is the upgrade worth it?' : label}</h1><p>${guide[slug]}</p></div></section>
-      <div class="wrap tool-body">${slug === 'vacation-yield' || slug === 'planner' || slug === 'compare' ? '<p class="earn-link"><a class="text-link" href="/#long-game">How many points can I earn every year? ↗</a></p>' : ''}${tool(slug)}
+      <div class="wrap tool-body">${slug === 'vacation-yield' || slug === 'planner' || slug === 'compare' ? '<p class="earn-link"><a class="text-link" href="/#long-game">How many points can I earn every year? <span aria-hidden="true">↗</span></a></p>' : slug === 'trip-cost' ? '<p class="earn-link"><a class="text-link" href="/#hotels">What if I use my flight points for a hotel? <span aria-hidden="true">↗</span></a></p>' : ''}${tool(slug)}
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),

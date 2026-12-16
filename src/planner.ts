@@ -1,6 +1,6 @@
 import { bindRatings, ratingField } from './ratings.ts'
 import { sharedRating, goals, MAX_TRIPS, objective, optimize, validateBudget, type Budget, type Goal, type Plan, type Trip } from './optimizer.ts'
-import { portfolioDemo } from './sample.ts'
+import { portfolioDemo, weekendDemo } from './sample.ts'
 import { cash, checkbox, checked, esc, field, metric, money, notice, num, numberField, numeric, raw, safeLoad, selectField, setLocal, textField } from './ui.ts'
 
 type Scenario = { budget: Budget; trips: Trip[]; force: string }
@@ -61,7 +61,7 @@ function planSummary(plan: Plan, scenario: Scenario, dates = true) {
 export function planner(root: HTMLElement) {
   bindRatings(root)
   const stored = safeLoad(key, validExport)
-  let state = stored?.scenario ?? portfolioDemo()
+  let state = stored?.scenario ?? weekendDemo()
 
   function say(message: string) {
     root.querySelector<HTMLElement>('.feedback')!.textContent = message
@@ -154,9 +154,10 @@ export function planner(root: HTMLElement) {
     const { budget: b, trips, force } = state
     root.innerHTML = `<form aria-label="Annual vacation planner" novalidate>
     <div class="toolbar">
-    <div><strong>In the demo, try cutting your days off from 25 to 10.</strong>
-    <p>Demo prices and availability are illustrative. Enter USD and whole-party totals.</p></div>
-    <div class="actions"><button type="button" data-action="demo">Load five-trip demo</button>
+    <div><strong>Try changing your miles or days off.</strong>
+    <p>Sample trips only. Enter miles and dollars for everyone traveling.</p></div>
+    <div class="actions"><button type="button" data-action="weekends">Boston for two</button>
+    <button type="button" data-action="demo">Family of four</button>
     <button type="button" data-action="blank">Start a blank plan</button></div>
     </div><p class="feedback" role="status"></p>
     <section class="panel budget-bar"><div>
@@ -291,10 +292,15 @@ export function planner(root: HTMLElement) {
     const index = Number(action.dataset.index)
     state = read()
     switch (action.dataset.action) {
+      case 'weekends':
+        state = weekendDemo()
+        draw()
+        say('Boston for two. Each weekend uses one day off and $800 for both travelers.')
+        break
       case 'demo':
         state = portfolioDemo()
         draw()
-        say('Illustrative five-trip demo loaded.')
+        say('Family of four. Try cutting your days off from 25 to 10.')
         break
       case 'blank':
         state = portfolioDemo()

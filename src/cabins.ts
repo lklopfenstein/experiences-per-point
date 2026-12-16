@@ -19,9 +19,9 @@ export function cabinTrips(miles: number, cost: number, weekends: number, budget
 const plural = (n: number, unit: string) => `${num(n)} ${unit}${n === 1 ? '' : 's'}`
 const plane = '<svg viewBox="0 0 32 30" aria-hidden="true"><path fill="currentColor" d="M30 14q4 2 0 4l-10 1-8 10H9l4-10-8-1-3 4H0l1-6-1-6h2l3 4 8-1-4-11h3l8 11z"/></svg>'
 
-function tickets(n: number) {
-  return `<span class="stubs" aria-hidden="true">${Array.from({length: Math.min(3, n)}, () =>
-    `<span class="stub">${plane}</span>`).join('')}${n > 3 ? '+' : ''}</span>`
+export function ticketStrip(n: number, limit = 3) {
+  return `<span class="stubs" aria-hidden="true">${Array.from({length: Math.min(limit, n)}, () =>
+    `<span class="stub">${plane}</span>`).join('')}${n > limit ? '+' : ''}</span>`
 }
 
 type Inputs = { [K in keyof typeof boston]: number | null }
@@ -37,7 +37,7 @@ export function cabinBoard(values: Inputs, demo: boolean) {
   const showValue = fee !== null && firstFare !== null && economyFare !== null
   const row = (name: string, price: number, fare: number | null, result: typeof coach) =>
     `<tr><th scope="row">${name}</th><td>${num(price)}<span> miles</span></td>${showValue ? `<td>${cpp(centsPerPoint(fare, fee, price))}<span> per mile</span></td>` : ''}
-      <td><div class="ticket-line">${result.trips <= 9 ? tickets(result.trips) : ''}<strong>${plural(result.trips, 'trip')}</strong></div></td></tr>`
+      <td><div class="ticket-line">${result.trips <= 9 ? ticketStrip(result.trips) : ''}<strong>${plural(result.trips, 'trip')}</strong></div></td></tr>`
   const limit = Math.min(weekends, cost ? Math.floor(budget / cost) : Infinity)
   let verdict = 'Neither ticket fits yet.'
   let why = limit === 0 ? 'Check your available weekends and cash per trip.' : 'Both tickets cost more miles than you have.'
