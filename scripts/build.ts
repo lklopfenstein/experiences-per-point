@@ -13,8 +13,14 @@ function pagesOrigin(deployment: string | undefined) {
 }
 
 const onPages = process.env.CF_PAGES === '1'
-const isPreview = onPages && process.env.CF_PAGES_BRANCH !== 'main'
-const deployUrl = process.env.SITE_URL || (onPages ? pagesOrigin(process.env.CF_PAGES_URL) : undefined)
+const onWorkers = process.env.WORKERS_CI === '1'
+const isPreview = (onPages && process.env.CF_PAGES_BRANCH !== 'main')
+  || (onWorkers && process.env.WORKERS_CI_BRANCH !== 'main')
+// Workers Builds supplies the branch, but the deployment hostname belongs to the account.
+const workerOrigin = 'https://experiences-per-point.lklopfenstein.workers.dev'
+const deployUrl = process.env.SITE_URL
+  || (onPages && pagesOrigin(process.env.CF_PAGES_URL))
+  || (onWorkers && workerOrigin)
 if (onPages && !isPreview && !deployUrl) {
   throw new Error('Set SITE_URL to the public HTTPS origin in the Cloudflare Pages production settings.')
 }

@@ -129,6 +129,13 @@ for (const route of routes) {
     const markup = await staticPage.text()
     expect(markup).toContain('<h1>')
     expect(markup).toContain('name="description"')
+    const liveUrl = process.env.EXPECTED_SITE_URL
+    if (liveUrl) {
+      expect(markup).toContain(`rel="canonical" href="${liveUrl}${route}"`)
+      expect(markup).toContain(`property="og:image" content="${liveUrl}/assets/social.jpg"`)
+      expect(markup).not.toContain('noindex')
+      expect(markup).not.toContain('localhost')
+    }
     const failures: string[] = []
     page.on('pageerror', e => failures.push(e.message))
     page.on('response', r => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`) })

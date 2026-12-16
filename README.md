@@ -1,12 +1,14 @@
 # Experiences Per Point
 
+[Visit Experiences Per Point](https://experiences-per-point.lklopfenstein.workers.dev/) · [Compare awards](https://experiences-per-point.lklopfenstein.workers.dev/compare/) · [Plan a year](https://experiences-per-point.lklopfenstein.workers.dev/planner/)
+
 A free travel rewards site that asks what your points can buy you in experiences. Move the sticker price without changing a trip, compare full-party awards, or find the best combination of vacations across points, cash, PTO and dates.
 
 The production build is eight static pages. Calculator inputs stay in the browser. No backend, accounts, paid infrastructure or API keys are required.
 
 ## Run locally
 
-Use Node.js 22.6 or newer. Cloudflare Pages uses the version in `.node-version`.
+Use a current Node.js 22 release or newer. The project specifies the build version in `.node-version`.
 
 ```sh
 npm ci
@@ -24,24 +26,23 @@ npm run test:e2e
 
 Set `CHROMIUM_PATH` if you want to use a compatible Chromium already installed on your machine. GitHub Actions checks unit tests, the static build, browser interactions and automated accessibility on all public routes.
 
-## Cloudflare Pages
+## Cloudflare Workers Static Assets
 
-In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages → Create application**. Use the **Pages** option, then **Import an existing Git repository**. Connect GitHub, select `experiences-per-point`, and use these settings for the free static site.
+The production Worker is `experiences-per-point`. To check the Git integration, open **Workers & Pages → experiences-per-point → Settings → Build** in the [Cloudflare dashboard](https://dash.cloudflare.com/). Connect the GitHub repository if needed.
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
-| Framework preset | None |
 | Root directory | Repository root |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variables | Leave empty for the default Pages address |
+| Build command | Leave blank. Wrangler runs `npm run build` from `wrangler.jsonc`. |
+| Deploy command | `npx wrangler deploy` |
+| Environment variables | Leave empty for this Worker's default hostname |
 
-Click **Save and Deploy**. Cloudflare builds and hosts the site independently of your computer. Each push to `main` triggers a new production build.
+With Workers Builds connected, each push to `main` triggers a new production deployment. Wrangler publishes only the static assets in `dist`, including a custom 404 page and the response headers in `_headers`.
 
-The build derives the permanent Pages address from `CF_PAGES_URL` for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set `SITE_URL` to a public HTTPS origin if you later use a custom domain. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit the sitemap. The build includes explicit index files, a custom 404 and Cloudflare Pages headers.
+Workers Builds supplies `WORKERS_CI` and `WORKERS_CI_BRANCH`. Production uses the Worker's public address for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set the build variable `SITE_URL` to the new HTTPS origin if you use a custom domain or fork this project. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit the sitemap. Cloudflare Pages builds can still derive an origin from `CF_PAGES_URL`.
 
-After deployment, check all eight routes and `/sitemap.xml` at the permanent Pages address. Share that address with travelers.
+After deployment, check all eight routes and [the public sitemap](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml).
 
 ## Calculations
 
@@ -60,7 +61,7 @@ The planner consumes already-calculated costs. Run transfers through Compare Awa
 
 Fares, offers, dates and inventory in demos are illustrative. In personal plans, mark checked inventory and rules as user-entered. Scenario mode permits estimates or unknown availability with complete resource costs. Known seat shortages, missing cash costs and unavailable trips are always excluded. The site does not search live award inventory, fetch loyalty balances, make bookings or initiate transfers. Awards and distribution rules change independently of the site.
 
-Browser storage is opt-in through the Save controls and can be cleared from each relevant tool. Plan import and export use versioned JSON. No traveler or fare inputs are sent to a server. Public Pages hosting may retain standard network logs. The generative fjord artwork is an editorial illustration and the bundled Manrope and DM Sans webfonts carry their accompanying OFL notices.
+Browser storage is opt-in through the Save controls and can be cleared from each relevant tool. Plan import and export use versioned JSON. No traveler or fare inputs are sent to a server. Cloudflare may retain standard network logs. The generative fjord artwork is an editorial illustration and the bundled Manrope and DM Sans webfonts carry their accompanying OFL notices.
 
 ## Code layout
 

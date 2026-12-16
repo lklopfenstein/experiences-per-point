@@ -18,8 +18,9 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          CF_PAGES: '1'
-          CF_PAGES_BRANCH: main
-          CF_PAGES_URL: https://abcdef12.experiences-per-point.pages.dev
+          WORKERS_CI: '1'
+          WORKERS_CI_BRANCH: main
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+        env:
+          EXPECTED_SITE_URL: https://experiences-per-point.lklopfenstein.workers.dev
