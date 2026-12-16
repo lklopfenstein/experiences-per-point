@@ -1,0 +1,51 @@
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { build } from 'esbuild'
+import { escape, pageHtml, pages } from '../src/pages.ts'
+
+const deployUrl = process.env.SITE_URL
+const site = new URL(deployUrl || 'http://localhost:3000')
+if (deployUrl && (site.protocol !== 'https:' || site.href !== site.origin + '/')) {
+  throw new Error('SITE_URL must be a public HTTPS origin, without a path or credentials.')
+}
+const isPreview = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH !== 'main'
+const indexable = Boolean(deployUrl) && !isPreview
+
+await rm('dist', { recursive: true, force: true })
+await mkdir('dist/assets', { recursive: true })
+await cp('public', 'dist', { recursive: true })
+const out = await build({
+  entryPoints: ['src/main.ts', 'src/styles.css'],
+  bundle: true, minify: true, write: false, outdir: 'dist/assets', target: 'es2022',
+  loader: { '.woff2': 'file' }, external: ['/assets/*'], legalComments: 'none'
+})
+const assets = { js: '', css: '' }
+for (const file of out.outputFiles) {
+  const hash = createHash('sha256').update(file.contents).digest('hex').slice(0, 12)
+  const ext = file.path.endsWith('.css') ? 'css' : 'js'
+  assets[ext] = `/assets/epp-${hash}.${ext}`
+  await writeFile('dist' + assets[ext], file.contents)
+}
+
+for (const font of ['manrope', 'dm-sans']) {
+  const directory = `node_modules/@fontsource-variable/${font}`
+  await cp(`${directory}/files/${font}-latin-wght-normal.woff2`, `dist/assets/${font}.woff2`)
+  await cp(`${directory}/LICENSE`, `dist/assets/${font}-LICENSE.txt`)
+}
+for (const page of pages) {
+  const directory = 'dist' + (page.slug ? '/' + page.slug : '')
+  await mkdir(directory, { recursive: true })
+  await writeFile(directory + '/index.html', pageHtml(page, site.origin, assets, indexable))
+}
+await writeFile('dist/404.html', pageHtml({
+  slug: '404', title: 'Page not found', description: 'Return to the travel rewards calculators.',
+  body: '<section class="page-heading"><div class="wrap"><h1>Page not found.</h1><p>Head back to the <a href="/#tools">travel calculators</a>.</p></div></section>'
+}, site.origin, assets, false))
+await writeFile('dist/robots.txt', indexable
+  ? `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`
+  : 'User-agent: *\nAllow: /\n')
+if (indexable) {
+  const urls = pages.map(({ slug }) => `<url><loc>${escape(site.origin)}/${slug ? slug + '/' : ''}</loc></url>`)
+  await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`)
+}
+console.log(`Built ${pages.length} static pages${indexable ? ' with public canonical URLs and a sitemap' : ' for preview'}.`)

@@ -1,0 +1,145 @@
+const brand = 'Experiences Per Point'
+export const tools = [
+  ['compare', 'Compare awards', 'Which redemption buys more of the trip you actually want?'],
+  ['vacation-yield', 'Vacation yield', 'See how many group round-trip airfares your balance could cover.'],
+  ['opportunity-cost', 'Opportunity cost', 'See what those points could buy elsewhere, including the cost of upgrading.'],
+  ['destination-profile', 'Destination profile', 'Score the things that make a trip worth taking for you.'],
+  ['trip-cost', 'Total trip cost', 'Count lodging, food, taxes and everything beyond the airfare.'],
+  ['planner', 'Annual optimizer', 'Find the best combination of trips for your points, cash and time off.']
+] as const
+
+const arrow = '<span aria-hidden="true">↗</span>'
+const button = (href: string, label: string, secondary = false) => `<a class="button${secondary ? ' secondary' : ''}" href="${href}">${label} ${arrow}</a>`
+const tool = (route: string) => `<div id="tool" data-tool="${route}"><noscript><p class="note">Enable JavaScript to use this calculator. The examples and methodology are available below.</p></noscript></div>`
+
+const home = `
+<section class="hero">
+  <picture class="hero-photo"><source media="(max-width: 640px)" srcset="/assets/fjord-mobile.webp"><img src="/assets/fjord.webp" fetchpriority="high" alt="" width="1640" height="923"></picture>
+  <div class="wrap hero-content">
+    <p class="eyebrow"><span class="dot"></span> The points game has the wrong scoreboard</p>
+    <h1>Congratulations on<br class="desktop-break"> your <em>10¢ per point.</em><br> Enjoy your one vacation.</h1>
+    <p class="lead">An expensive seat can make your redemption look brilliant. What if the same points could buy five trips you’d actually love?</p>
+    <div class="actions">${button('#experiment', 'Test the CPP illusion')}${button('/planner/', 'Plan my travel year', true)}</div>
+  </div>
+  <div class="hero-caption">LOFOTEN-INSPIRED <span aria-hidden="true">/</span> NORDIC FJORD</div>
+</section>
+<div class="trust"><div class="wrap"><span>Whole-party round trips</span><span>Real cash costs</span><span>Your priorities</span><span>Free · No sign-in</span></div></div>
+<section class="section wrap experiment" id="experiment">
+  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The CPP illusion</p>
+  <h2>Same seat.<br>Different score.</h2>
+  <p>Slide the sticker price up. You fly to the same destination for 50,000 points. You get the same seat, the same seven days and the same trip. Watch which number moves.</p><p>If the cash ticket you’d actually buy costs $500, that’s the spending the award replaces.</p>
+  <a class="text-link" href="/methodology/#proofs">Show me the math ${arrow}</a></div>
+  ${tool('illusion')}
+</section>
+<section class="section pale" id="proof">
+  <div class="wrap split">
+    <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The counterexample</p><h2>The 10¢ award loses.</h2>
+    <p>Trip B costs a quarter of the points, scores higher for this traveler, and takes the same time and cash. CPP still puts Trip A first.</p>
+    <p class="fine">Same currency, party size, trip length, other cash costs and feasibility. Illustrative prices.</p>
+    <a class="text-link" href="/compare/">Compare your own awards ${arrow}</a></div>
+    <div class="panel table-panel">
+    <table><caption>Two group round-trip awards</caption><thead><tr><th scope="col">Metric</th><th scope="col">Trip A</th><th scope="col">Trip B</th></tr></thead>
+    <tbody><tr><th scope="row">Sticker price</th><td>$10,100</td><td>$475</td></tr>
+    <tr><th scope="row">Award fee</th><td>$100</td><td>$100</td></tr>
+    <tr><th scope="row">Points spent</th><td>100,000</td><td>25,000</td></tr>
+    <tr><th scope="row">Traditional CPP</th><td>10¢</td><td>1.5¢</td></tr>
+    <tr><th scope="row">Experience score</th><td>70</td><td>95</td></tr>
+    <tr class="table-accent"><th scope="row">Experience per 10k points</th><td>7</td><td>38</td></tr></tbody></table></div>
+  </div>
+</section>
+<section class="section dark"><div class="wrap split">
+  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> The vacation tradeoff</p><h2>One premium trip.<br><em>Or five adventures.</em></h2>
+  <p>Give a family of four 360,000 airline miles. One premium round trip uses all of them. So do five 72,000-mile round trips.</p>
+  <p>Each trip in this example takes five PTO days and costs $1,600 out of pocket. Taking all five takes 25 PTO days and $8,000. Try cutting either budget in the planner.</p>
+  ${button('/planner/', 'Explore the five-trip demo')}</div>
+  <div class="travel-graphic">
+    <div class="trip-bar"><p>Premium strategy <strong>1 trip</strong></p><div aria-hidden="true"><span class="premium"></span></div><small>7 destination days · 28 person-days · 10¢ CPP</small></div>
+    <div class="trip-bar"><p>Exploration strategy <strong>5 trips</strong></p><div aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><small>35 destination days · 140 person-days · 1.5¢ CPP</small></div>
+    <p class="fine">Controlled scenario with distinct dates, sufficient seats and equal utility per trip. Illustrative fares.</p>
+  </div>
+</div></section>
+<section class="section wrap" id="tools">
+  <div class="section-heading"><p class="eyebrow"><span class="dot"></span> Travel calculators</p><h2>Get more out of your points.</h2><p>Count the real cost, define the experiences you care about and see what each choice leaves on the table.</p></div>
+  <div class="tool-cards">${tools.map(([slug, label, desc], i) => `<a class="tool-card" href="/${slug}/"><span class="tool-icon" aria-hidden="true">${['⇄', '▥', '↪', '✦', '$', '▦'][i]}</span><h3>${label}</h3><p>${desc}</p>${arrow}</a>`).join('')}</div>
+</section>`
+
+const methodology = `
+<div class="wrap article">
+<nav class="article-nav" aria-label="On this page"><a href="#proofs">The proofs</a><a href="#metrics">The metrics</a><a href="#optimization">Exact planning</a><a href="#privacy">Data and privacy</a></nav>
+<section id="proofs"><h2>When the price ratio picks the worse trip</h2>
+<h3>Sticker prices can move independently of utility</h3>
+<p>For quoted cash fare <var>r</var> and award fees <var>f</var> in dollars, with <var>p</var> partner miles spent, <code>CPP = 100 × (r − f) / p</code>. Holding the trip, its fees, resource costs and acceptable alternative fixed gives <code>∂CPP/∂r = 100/p &gt; 0</code> while <code>∂U/∂r = 0</code>. In the experiment, a $500, $5,000 or $20,000 label on the same 50,000-mile award gives 1¢, 10¢ or 40¢. The experience and resources stay fixed. A change in the fare you would actually buy is a separate change to the inputs.</p>
+<h3>CPP can choose a Pareto-dominated option</h3>
+<p>In the controlled <a href="/#proof">A/B example</a>, both trips have a $100 award fee and equal whole-trip cash costs, party size and time. A consumes 100,000 miles for 70 utility and earns 10¢ CPP. B gives 95 utility for 25,000 miles at 1.5¢ CPP. For these preferences and costs, choosing B improves utility and frees up points. Maximizing CPP picks A. A single such case disproves CPP as a universal objective.</p>
+<h3>Maximizing CPP trip by trip can lose the year</h3>
+<p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/">Run the controlled portfolio.</a></p>
+<p>CPP still helps you compare paying cash with using miles for the same product. Check the fare you would actually consider, fees, comparable dates, bags and flexibility. Cabin comfort can matter in its own right.</p></section>
+<section id="metrics"><h2>What each metric measures</h2>
+<dl class="definitions">
+<dt>Effective points cost</dt><dd>Multiply per-person points by the full party and include both directions. For a transfer, cover the mileage shortfall using the smallest eligible source increment with enough credited miles after flooring, subject to the entered minimum and source cap. A 125% bonus means a 2.25× multiplier. At 1:1, 72,000 miles need 32,000 source points. An award of 124,000 miles needs 56,000 source points at 1,000-point increments. The illustrative bonus is hypothetical.</dd>
+<dt>Destination Experience Score (DES)</dt><dd>Multiply each 0–10 rating by its importance share and sum, then multiply by 10. Importance shares sum to 100%. Missing ratings leave the score incomplete. Cabin comfort is scored separately.</dd>
+<dt>Experiences Per Point (EPP)</dt><dd><code>10,000 × DES / points consumed</code>. This is a subjective score per 10,000 named points. If a trip consumes additional currencies, a source-only score describes part of the cost. If no source points are needed, source EPP is undefined. Compare only the same currency and party/scope.</dd>
+<dt>Vacation yield and exploration days</dt><dd>Whole airfare equivalents are the floor of spendable balance divided by rounded airfare cost. Per 100,000 points, divide 100,000 by that cost. Exploration days use <code>100,000 × destination days / points</code>. Person-days sum the days at the destination for everyone in the party. Transit, PTO and hotel nights are separate.</dd>
+<dt>Opportunity cost</dt><dd>Divide selected award points by comparable alternative award points. For a cabin upgrade, subtract the base cabin’s cost first. Against a 72,000-point alternative, a 480,000-point award consumes 6.67 airfare equivalents in total or 5.67 above a 72,000-point base cabin. Fractions express purchasing power. In the planner, loss under the active objective equals the best unrestricted score minus the best score requiring that trip. Utility difference is shown separately for every goal.</dd>
+<dt>Realized Points Value (RPV)</dt><dd><code>100 × (acceptable cash fare − award fees) / source points used</code> with dollars as inputs. Unknown cash alternatives remain unknown. RPV can be negative. If partner miles or other currencies are also spent, the source ratio is partial. The traditional ratio instead uses partner miles redeemed and the like-for-like sticker price.</dd>
+<dt>Trip cost and travel efficiency</dt><dd>Cash cost sums airfare or award fees, lodging, transport, meals, activities and other cash expenses. Generalized cost adds a user-selected valuation for each named points currency. Travel efficiency is <code>1,000 × DES / generalized dollars</code>. A hard cash budget still applies to actual cash independently of those valuations.</dd>
+</dl></section>
+<section id="optimization"><h2>What the annual optimizer can prove</h2>
+<p>The solver enumerates feasible combinations of up to 16 dated candidate trips. Each can appear once. Every combination must fit each points balance after its reserve, cash after its reserve, PTO, date overlaps for shared travelers, exclusive groups and your hard preferences. The default objective sums experience scores, optionally blended with cabin comfort. Other objectives count destination days, qualifying trips, or novelty scores. Count mode uses the minimum experience score you set.</p>
+<p>Ties prefer higher total utility, then less cash, less PTO, then lower points use in your listed currency order, then more destination days, more trips and finally stable candidate identifiers. Point balances are never added across currencies. A Pareto alternative has no feasible rival with at least its utility and no more cash, PTO or points from any currency, plus one strict improvement. The planner shows selected alternatives from that frontier.</p>
+<p>Utility is subjective and additive. A repeat cap is available if revisits are less desirable. The model uses complete costs you enter, including separate already-owned partner and hotel point balances. Use the award comparison tool to calculate rounded transfer requirements first. Enter confirmed net source costs and existing miles used as separate costs. The solver does not schedule transfers, pool increments or credit leftover miles for later trips.</p>
+<p>Scenario mode can include estimates and unknown inventory if the resource costs are complete. Known seat shortages and unavailable trips are excluded in either mode. The results model what feasibly fits under your inputs. Availability and transfer rules can change before you book.</p></section>
+<section id="privacy"><h2>Data and privacy</h2>
+<p>The site uses illustrative prices and manually entered data. There is no live fare feed, linked loyalty account, automated booking, tracking code or sign-in. Calculations run in your browser. Saving a profile, comparison or annual plan stores it in this browser when you choose to save. You can clear those saves on their respective pages. Annual plan exports contain the data you enter, so use traveler aliases when sharing. Record the date and source of any fare you intend to book.</p>
+</section></div>`
+
+const guide: Record<string, string> = {
+  compare: 'Start with full-party costs, then compare the experience you want, airfare points, cash, PTO and what those points could fund instead.',
+  'vacation-yield': 'The calculator divides spendable points by the rounded source cost of the whole party’s airfare. Set aside a points reserve before seeing how many full equivalents you have.',
+  'opportunity-cost': 'Use the same currency, travelers and trip scope for every entry. If an economy trip was already in the plan, the upgrade consumes only the points above it.',
+  'destination-profile': 'Set importance weights that add up to 100%, then rate each dimension from 0 to 10. Rate the itinerary you are considering, including the season and the activities you can actually do.',
+  'trip-cost': 'Enter one cash charge in each category. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
+  planner: 'Start with the controlled six-trip demo or enter your own dates and costs. The exact solver checks up to 16 candidates, including cash-paid options.'
+}
+
+export const pages = [
+  { slug: '', title: 'Stop maximizing cents. Start maximizing memories.', description: 'Put cents per point to the test. Compare award travel and use a free annual optimizer to get more of the trips you want from your points.', body: home },
+  ...tools.map(([slug, label, description]) => ({
+    slug, title: slug === 'planner' ? 'Annual vacation optimizer' : label,
+    description: description + ' Free travel rewards tools from Experiences Per Point.',
+    body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
+      <h1>${slug === 'planner' ? 'Optimize your year.' : label}</h1><p>${guide[slug]}</p></div></section>
+      <div class="wrap tool-body">${tool(slug)}
+      <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
+  })),
+  { slug: 'methodology', title: 'Methodology and mathematical proofs', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
+    body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
+]
+
+export const escape = (value: unknown) => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]!)
+
+export function pageHtml(page: typeof pages[number], site: string, assets: { js: string; css: string }, indexable: boolean) {
+  const title = `${page.title} | ${brand}`
+  const url = `${site}/${page.slug ? page.slug + '/' : ''}`
+  const nav = (href: string, label: string) => `<a href="${href}"${href === `/${page.slug}/` ? ' aria-current="page"' : ''}>${label}</a>`
+  const logo = '<a class="brand" href="/"><span aria-hidden="true">✦</span><strong>Experiences<span> Per Point</span></strong></a>'
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(title)}</title><meta name="description" content="${escape(page.description)}">
+<meta name="theme-color" content="#18221e">${indexable ? `<link rel="canonical" href="${escape(url)}"><meta property="og:url" content="${escape(url)}">` : '<meta name="robots" content="noindex,follow">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="${brand}">
+<meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
+<meta property="og:image" content="${escape(site)}/assets/social.jpg"><meta property="og:image:alt" content="A hiker overlooks a dark green Nordic fjord">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${assets.css}">${page.slug !== 'methodology' && page.slug !== '404' ? `<script type="module" src="${assets.js}"></script>` : ''}</head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
+${logo}<nav aria-label="Main navigation">${nav('/#experiment', 'The experiment')}${nav('/#tools', 'Calculators')}${nav('/methodology/', 'Methodology')}</nav>
+${button('/planner/', 'Plan my year')}
+</div></header><main id="main">${page.body}</main>
+<footer class="site-footer"><div class="wrap footer-inner">
+<div>${logo}<p>Stop maximizing cents. Start maximizing memories.</p></div>
+<nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Annual optimizer')}${nav('/methodology/', 'Methodology')}</nav>
+<p class="fine">Free to use · No account needed</p></div></footer></body></html>`
+}

@@ -1,0 +1,408 @@
+import { awardTotal, centsPerPoint, density, destinationScore, equivalents, generalizedCost, totalCash, transferCost, vacationYield } from './math.ts'
+import { bindLive, cash, checkbox, checked, cpp, esc, field, metric, money, notice, num, numberField, numeric, raw, resultBox, safeLoad, selectField, setLocal, textField } from './ui.ts'
+import { optimize, type Budget, type Trip } from './optimizer.ts'
+
+const dollar = { step: .01 }
+const score = { max: 100 }
+const parties = { min: 1, max: 100 }
+type Scope = Parameters<typeof awardTotal>[3]
+const scopes = [['round', 'Round-trip price per person'], ['split', 'Separate outbound and return'], ['symmetric', 'Estimate return equal to outbound'], ['one', 'One-way only']] as const
+const scopeName = (s: Scope) => s === 'one' ? 'One-way' : s === 'symmetric' ? 'Round trip · estimated return' : 'Round trip'
+
+const outputs = (root: ParentNode) => root.querySelector<HTMLElement>('[data-output]')!
+const details = (summary: string, body: string, open = false) => `<details${open ? ' open' : ''}><summary>${summary}</summary>${body}</details>`
+const tileGroup = (tiles: string) => `<dl class="metrics">${tiles}</dl>`
+const half = { step: .5 }
+
+export function illusion(root: HTMLElement) {
+  root.innerHTML = `<form class="illusion-card" aria-label="Sticker-price experiment">
+    <div class="instrument-head"><span><span class="dot"></span> LIVE EXPERIMENT</span><span>01 / STICKER PRICE</span></div>
+    <div class="instrument-body"><div class="price-row">
+      <label for="fare">Retail sticker price ($)</label>
+      <input id="fare" name="fare" type="number" inputmode="numeric" min="500" max="20000" step="1" value="5000">
+    </div>
+    <input aria-label="Retail sticker price slider" name="slider" type="range" min="500" max="20000" step="1" value="5000">
+    <div class="range-ends"><span>$500</span><span>$20,000</span></div>
+    <div data-output aria-live="polite" aria-atomic="true"></div>
+    ${details('What stays fixed?', '<p>Four travelers, seven destination days, five PTO days, $1,600 whole-trip cash, 50,000 points and $0 award fees. The acceptable cash fare stays at $500. Upgraded cabin comfort is scored separately at 85/100.</p><p>For the annual check, a 100,000-point budget can fund this trip and a second fixed candidate with the same costs. Both stay selected at every sticker price.</p>')}
+    </div></form>`
+  const budget: Budget = {
+    currencies: [{ name: 'Airline miles', balance: 100000, reserve: 0 }], cash: 320000, cashReserve: 0, pto: 10,
+    goal: 'utility', minScore: 0, minDays: 1, minComfort: 0, comfortWeight: 0, maxRepeats: 1, maxLayovers: 3,
+    accessibleOnly: false, origin: '', windowStart: '', windowEnd: '', scenario: true
+  }
+  const example: Trip = {
+    id: 'fare-demo', title: 'Example trip', destination: 'First destination', start: '2027-04-08', end: '2027-04-16',
+    days: 7, pto: 5, cash: 160000, points: { 'Airline miles': 50000 }, score: 90, comfort: 85, novelty: 90,
+    travelers: ['A', 'B', 'C', 'D'], seats: 4, availability: 'estimate', accessible: false, origin: '', layovers: 0, group: ''
+  }
+  const plan = optimize([example, { ...example, id: 'fare-other', title: 'Second trip', destination: 'Second destination', start: '2027-06-08', end: '2027-06-16' }], budget).best
+  const slider = field(root, 'slider')
+  const fare = field(root, 'fare')
+  root.addEventListener('input', e => {
+    if (e.target === slider) fare.value = slider.value
+    if (e.target === fare && numeric(root, 'fare') !== null) slider.value = fare.value
+  })
+  bindLive(root, () => {
+    const sticker = cash(root, 'fare')
+    outputs(root).innerHTML = `<dl class="illusion-metrics">
+      ${metric('Traditional CPP', cpp(centsPerPoint(sticker, 0, 50000)), 'per partner mile')}
+      ${metric('Realistic cash value', cpp(centsPerPoint(50000, 0, 50000)), 'per source point · 1:1')}
+      ${metric('Experience per 10k', num(density(90, 50000, 10000)), 'score units · unchanged')}
+    </dl><p class="fixed-line">Same <strong>90/100</strong> utility · <strong>${plan.ids.length}</strong> airfare equivalents · Same <strong>${plan.ids.length}-trip</strong> annual plan</p>
+    ${sticker === null ? notice('Enter a sticker price from $500 to $20,000.') : ''}`
+  })
+}
+
+function awardFields(prefix: string, value: number, transferDefault = false) {
+  return `<div class="fields">
+    ${selectField(prefix + 'scope', 'Fare scope', 'round', scopes)}
+    ${numberField(prefix + 'out', 'Award points per person', value)}
+    <div data-return="${prefix}" hidden>${numberField(prefix + 'back', 'Return points per person', null)}</div>
+    ${textField(prefix + 'partner', 'Award currency', 'Airline miles')}
+  </div>${checkbox(prefix + 'useTransfer', 'Transfer from another currency', transferDefault)}
+  <div data-transfer="${prefix}" ${transferDefault ? '' : 'hidden'}>
+    <div class="fields">
+    ${textField(prefix + 'source', 'Source currency', 'Flexible points')}
+    ${numberField(prefix + 'existing', 'Existing award miles used first', 0)}
+    ${numberField(prefix + 'sourceUnits', 'Base ratio · source units', 1, { min: 1 })}
+    ${numberField(prefix + 'partnerUnits', 'Base ratio · partner units', 1, { min: 1 })}
+    ${numberField(prefix + 'increment', 'Transfer increment (source points)', 1000, { min: 1 })}
+    ${numberField(prefix + 'minimum', 'Minimum transfer (source points)', 0)}
+    ${numberField(prefix + 'cap', 'Transfer cap (source points)', null, { placeholder: 'No modeled cap' })}
+    ${numberField(prefix + 'bonus', 'Bonus above base (%)', transferDefault ? 125 : 0, { max: 1000, step: .01 })}
+    ${selectField(prefix + 'status', 'Transfer rule status', 'scenario', [['scenario', 'Hypothetical / unknown'], ['entered', 'User checked']])}
+    </div><p class="fine">Uses the entered ratio and floors credited miles after the bonus. Minimum and cap apply to source points.</p>
+  </div>`
+}
+
+function readAward(root: ParentNode, prefix: string, party: number | null) {
+  const scope = raw(root, prefix + 'scope') as Scope
+  const transferring = checked(root, prefix + 'useTransfer')
+  root.querySelector<HTMLElement>(`[data-return="${prefix}"]`)!.hidden = scope !== 'split'
+  root.querySelector<HTMLElement>(`[data-transfer="${prefix}"]`)!.hidden = !transferring
+  const outbound = numeric(root, prefix + 'out')
+  const award = outbound === null || party === null ? null : awardTotal(outbound, numeric(root, prefix + 'back'), party, scope)
+  const partner = raw(root, prefix + 'partner')
+  const currency = transferring ? raw(root, prefix + 'source') : partner
+  const cap = numeric(root, prefix + 'cap')
+  const result = award === null || !partner || !currency ? null : transferring
+    ? (currency.toLowerCase() === partner.toLowerCase() || (raw(root, prefix + 'cap') && cap === null)) ? null
+      : transferCost(award, numeric(root, prefix + 'existing') ?? NaN, {
+        sourceUnits: numeric(root, prefix + 'sourceUnits') ?? NaN,
+        partnerUnits: numeric(root, prefix + 'partnerUnits') ?? NaN,
+        increment: numeric(root, prefix + 'increment') ?? NaN,
+        minimum: numeric(root, prefix + 'minimum') ?? NaN,
+        cap, bonusBps: Math.round((numeric(root, prefix + 'bonus') ?? NaN) * 100)
+      })
+    : { source: award, partnerUsed: 0, leftover: 0 }
+  const provenance = transferring ? (raw(root, prefix + 'status') === 'scenario' ? 'Hypothetical transfer rule' : 'User-checked transfer rule') : 'Direct award'
+  const issue = !result ? (scope === 'split' && numeric(root, prefix + 'back') === null
+    ? 'Getting there is only half the story. Enter the return price or select the symmetric estimate.'
+    : 'Enter complete airfare and currency details, and check transfer limits.') : ''
+  return { scope, result, currency, partner, award, provenance, issue }
+}
+
+function awardSummary(award: ReturnType<typeof readAward>) {
+  const { result, currency, partner, issue, provenance, scope } = award
+  if (!result) return notice(issue)
+  return `<p class="fine">${esc(scopeName(scope))} · ${provenance}${result.partnerUsed
+    ? ` · Uses ${num(result.partnerUsed, 0)} existing ${esc(partner)}` : ''}${result.leftover
+    ? ` · ${num(result.leftover, 0)} credited ${esc(partner)} left from this transfer` : ''}.</p>
+  ${result.source === 0 && result.partnerUsed > 0 ? notice('No new transfer needed. Existing miles still have an opportunity cost.') : ''}
+  ${result.source > 0 && result.partnerUsed > 0 ? notice(`Ratios per ${currency} describe only the source portion of this cost.`) : ''}`
+}
+
+export function compare(root: HTMLElement) {
+  const storageKey = 'epp-compare-v1'
+  const notes = [
+    { prefix: 'a', title: 'Trip A', cabin: 'Premium', points: 25000, retail: 10100, fees: 100, des: 70, comfort: 95 },
+    { prefix: 'b', title: 'Trip B', cabin: 'Economy', points: 6250, retail: 475, fees: 100, des: 95, comfort: 45 }
+  ]
+  root.innerHTML = `<form aria-label="Compare two awards">
+    <div class="toolbar"><p>Illustrative starting values · USD · Full party unless a field says per person</p>
+    <div class="actions"><button type="button" data-save>Save comparison</button><button type="button" data-reset>Clear save and reset</button></div></div>
+    <p class="feedback" role="status"></p>
+    <div class="panel compact fields">
+      ${numberField('party', 'Travelers in each award', 4, parties)}
+      ${checkbox('differentParty', 'Use a different party size for Trip B', false)}
+      <div data-other-party hidden>${numberField('partyB', 'Travelers in Trip B', 4, parties)}</div>
+    </div>
+    <div class="compare-grid">${notes.map(({ prefix: p, title, cabin, points, retail, fees, des, comfort }) => `
+      <section class="panel"><h2>${title}</h2>
+      <div class="fields">${textField(p + 'name', 'Redemption name', title)}${textField(p + 'cabin', 'Award cabin', cabin)}</div>
+      ${awardFields(p, points)}
+      <h3>Whole-party cash and trip details</h3>
+      <div class="fields">
+      ${numberField(p + 'retail', 'Quoted fare in award cabin ($)', retail, dollar)}
+      ${numberField(p + 'fees', 'Award taxes and fees ($)', fees, dollar)}
+      ${numberField(p + 'real', 'Acceptable cash fare ($)', Math.min(500, retail), { ...dollar, placeholder: 'Unknown if blank' })}
+      ${textField(p + 'cashCabin', 'Acceptable cash cabin', 'Economy')}
+      ${numberField(p + 'other', 'Other whole-trip cash ($)', 1500, dollar)}
+      ${numberField(p + 'days', 'Days at destination', 7)}
+      ${numberField(p + 'pto', 'PTO days', 5, half)}
+      ${numberField(p + 'des', 'Destination score (0–100)', des, score)}
+      ${numberField(p + 'comfort', 'Cabin comfort (0–100)', comfort, score)}
+      ${numberField(p + 'seats', 'Seats available', 4, { max: 100, placeholder: 'Unknown if blank' })}
+      </div><a class="text-link fine" href="/destination-profile/">Calculate a destination score ↗</a>
+      </section>`).join('')}</div>
+    ${resultBox('The tradeoff')}
+    <div class="panel inline-tool"><h2>What would an upgrade displace?</h2><p>If A and B are cabins on the same itinerary and B is the intended booking, use B as the baseline. Enter another whole-party airfare in the same effective currency.</p>
+    ${numberField('alt', 'Alternative airfare points', 25000, { min: 1 })}
+    <div data-incremental aria-live="polite"></div></div>
+    </form>`
+  const feedback = root.querySelector<HTMLElement>('.feedback')!
+  const inputs = [...root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')]
+  const validSave = (value: unknown): value is Record<string, string | boolean> => Boolean(value && typeof value === 'object'
+    && Object.values(value).every(v => typeof v === 'string' || typeof v === 'boolean'))
+  const saved = safeLoad(storageKey, validSave)
+  if (saved) inputs.forEach(input => {
+    const value = Object.hasOwn(saved, input.name) ? saved[input.name] : undefined
+    if (typeof value === 'boolean' && input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = value
+    else if (typeof value === 'string') input.value = value
+  })
+  root.querySelector('[data-save]')!.addEventListener('click', () => {
+    const values = Object.fromEntries(inputs.map(i => [i.name, i instanceof HTMLInputElement && i.type === 'checkbox' ? i.checked : i.value]))
+    feedback.textContent = setLocal(storageKey, values) ? 'Comparison saved in this browser.' : 'Browser storage is unavailable.'
+  })
+  root.querySelector('[data-reset]')!.addEventListener('click', () => {
+    root.querySelector('form')!.reset()
+    feedback.textContent = setLocal(storageKey) ? 'Saved comparison cleared. Illustrative inputs restored.' : 'Illustrative inputs restored. Browser storage is unavailable.'
+    render()
+  })
+
+  function render() {
+    const differentParty = checked(root, 'differentParty')
+    root.querySelector<HTMLElement>('[data-other-party]')!.hidden = !differentParty
+    const partyA = numeric(root, 'party')
+    const partyB = differentParty ? numeric(root, 'partyB') : partyA
+    const entries = notes.map(({ prefix: p }, i) => {
+      const party = i === 0 ? partyA : partyB
+      const award = readAward(root, p, party)
+      const fees = cash(root, p + 'fees')
+      const cashCost = totalCash([fees, cash(root, p + 'other')])
+      const days = numeric(root, p + 'days')
+      const pto = numeric(root, p + 'pto')
+      const des = numeric(root, p + 'des')
+      const comfort = numeric(root, p + 'comfort')
+      const source = award.result?.source ?? 0
+      const seats = numeric(root, p + 'seats')
+      const realFare = cash(root, p + 'real')
+      const realistic = centsPerPoint(realFare, fees, source)
+      const epp = density(des, source, 10000)
+      const retail = centsPerPoint(cash(root, p + 'retail'), fees, award.award ?? 0)
+      const cabin = raw(root, p + 'cabin')
+      const cashCabin = raw(root, p + 'cashCabin')
+      const availability = party === null || seats === null ? 'availability unknown' : seats < party ? 'insufficient seats' : `${seats} seats (user entry)`
+      const personDays = days === null || party === null ? null : days * party
+      const label = raw(root, p + 'name') || (i === 0 ? 'Trip A' : 'Trip B')
+      const wholeTrip = award.scope !== 'one'
+      const total = wholeTrip ? cashCost : null
+      const cashAlternative = totalCash([realFare, cash(root, p + 'other')])
+      return { ...award, source, label, fees, total, pto, des, days, party, seats, personDays,
+        html: `<section class="result-entry"><h3>${esc(label)}</h3><p class="fine">${num(party, 0)} travelers · ${esc(cabin || 'Cabin unspecified')} · ${availability}</p>
+        ${tileGroup(metric('Effective award cost', award.result ? num(source, 0) : '—', award.currency)
+          + metric(wholeTrip ? 'Whole-trip cash' : 'Entered award fees', money(wholeTrip ? total : fees))
+          + metric('Experiences per point', wholeTrip ? num(epp) : '—', `score per 10,000 ${award.currency}`)
+          + metric('Traditional CPP', cpp(retail), `per ${award.partner}`)
+          + metric('Realistic cash value', cpp(realistic), `per ${award.currency}${cashCabin ? ' · ' + cashCabin + ' comparator' : ''}`)
+          + metric('Cash booking total', wholeTrip ? money(cashAlternative) : '—', 'same other trip costs')
+          + metric('Destination score', num(des), '/ 100')
+          + metric('Cabin comfort', num(comfort), '/ 100')
+          + metric('Destination / person-days', wholeTrip ? `${num(days)} / ${num(personDays)}` : '—')
+          + metric('Days per 100k points', wholeTrip ? num(density(days, source, 100000)) : '—', `per 100,000 ${award.currency}`)
+          + metric('Person-days per 100k', wholeTrip ? num(density(personDays, source, 100000)) : '—', `per 100,000 ${award.currency}`)
+          + metric('PTO days', num(pto)))}
+        ${awardSummary(award)}
+        ${realFare === null ? notice('Acceptable cash fare is unknown.') : ''}
+        ${wholeTrip && total === null ? notice('Enter award fees and other cash costs for a whole-trip total.') : ''}
+        ${cabin && cashCabin && cabin.toLowerCase() !== cashCabin.toLowerCase() ? '<p class="fine">The cash comparator is in a different cabin. Consider comfort independently.</p>' : ''}
+        </section>` }
+    })
+    const [a, b] = entries
+    const scopeMatch = (a.scope === 'one') === (b.scope === 'one')
+    const comparable = a.result && b.result && a.party !== null && a.party === b.party && scopeMatch
+      && a.currency.toLowerCase() === b.currency.toLowerCase() && !a.result.partnerUsed && !b.result.partnerUsed
+    const combo = comparable ? equivalents(a.source, b.source) : null
+    const compareLine = combo ? notice(`${a.label} costs ${num(combo.ratio)} × ${b.label} in ${a.currency}. ${combo.whole} whole ${a.scope === 'one' ? 'one-way' : 'round-trip'} airfare equivalents, with ${num(combo.left, 0)} points left.`)
+      : notice('Points equivalents require the same effective currency, party size and trip scope, with no additional points currency consumed.')
+    const resourceMatch = comparable && a.scope !== 'one' && a.total !== null && b.total !== null
+      && a.pto !== null && b.pto !== null && a.des !== null && b.des !== null
+      && a.seats !== null && b.seats !== null && a.seats >= a.party! && b.seats >= b.party!
+    function canDominate(first: typeof a, second: typeof b) {
+      return resourceMatch && first.source <= second.source && first.total! <= second.total! && first.pto! <= second.pto! && first.des! >= second.des!
+        && (first.source < second.source || first.total! < second.total! || first.pto! < second.pto! || first.des! > second.des!)
+    }
+    const dominance = canDominate(a, b) ? [a, b] : canDominate(b, a) ? [b, a] : null
+    const delta = a.total !== null && b.total !== null && a.pto !== null && b.pto !== null
+      ? notice(`A minus B costs ${money(a.total - b.total)} in cash and ${num(a.pto - b.pto)} PTO days.`) : ''
+    outputs(root).innerHTML = `<div class="compare-grid">${entries.map(e => e.html).join('')}</div>
+      ${compareLine}${delta}${dominance ? notice(`${dominance[0].label} dominates ${dominance[1].label} on destination score, points, cash and PTO under the entered assumptions. Compare comfort and destination days separately.`) : ''}`
+    const alt = numeric(root, 'alt')
+    const increment = comparable && scopeMatch && alt !== null ? equivalents(a.source, alt, b.source) : null
+    root.querySelector('[data-incremental]')!.innerHTML = increment
+      ? notice(`A uses ${num(Math.abs(increment.difference), 0)} ${increment.difference < 0 ? 'fewer' : 'additional'} ${a.currency}. That ${increment.difference < 0 ? 'saves' : 'costs'} ${num(Math.abs(increment.ratio))} alternative airfare equivalents (${increment.whole} whole plus ${num(increment.left, 0)} points).`)
+      : notice('Enter comparable cabins and a positive alternative airfare cost.')
+  }
+  bindLive(root, render)
+}
+
+export function yieldTool(root: HTMLElement) {
+  root.innerHTML = `<div class="calculator-layout">
+  <form class="panel" aria-label="Vacation yield inputs"><h2>Airfare and balance</h2>
+  <div class="fields">${numberField('party', 'Travelers', 4, parties)}${numberField('balance', 'Available points balance', 200000)}
+  ${numberField('reserve', 'Points to keep in reserve', 0)}</div>
+  ${awardFields('y', 18000, true)}
+  <p class="fine">Repeated airfare assumes each transfer is rounded independently. For an award that mixes existing miles with a transfer, this tool shows the first airfare.</p>
+  </form>${resultBox('How far could it go?')}</div>`
+  const bonusInput = field(root, 'ybonus')
+  const bonusRange = document.createElement('div')
+  bonusRange.className = 'bonus-range'
+  bonusRange.innerHTML = '<label>Explore a bonus scenario <input name="bonusRange" type="range" min="0" max="1000" step="0.01" value="125"></label>'
+  bonusInput.closest('label')!.after(bonusRange)
+  const range = field(root, 'bonusRange')
+  range.addEventListener('input', () => {
+    bonusInput.value = range.value
+    field(root, 'ystatus').value = 'scenario'
+  })
+  bonusInput.addEventListener('input', () => { if (numeric(root, 'ybonus') !== null) range.value = bonusInput.value })
+  bindLive(root, () => {
+    const award = readAward(root, 'y', numeric(root, 'party'))
+    const balance = numeric(root, 'balance')
+    const reserve = numeric(root, 'reserve')
+    if (!award.result || balance === null || reserve === null || reserve > balance) {
+      outputs(root).innerHTML = notice(award.issue || 'Enter a valid balance and reserve.')
+      return
+    }
+    if (award.scope === 'one' || award.result.partnerUsed || award.result.source === 0) {
+      outputs(root).innerHTML = tileGroup(metric('First airfare points', num(award.result.source, 0), award.currency))
+        + awardSummary(award)
+        + notice('A repeatable whole-trip airfare estimate requires round-trip costs in one currency and a positive cost. For an existing-mile top-up, compare that award separately and run yield with a repeatable airfare cost.')
+      return
+    }
+    const result = vacationYield(balance, reserve, award.result.source)!
+    outputs(root).innerHTML = tileGroup(metric('Complete airfare equivalents', num(result.whole, 0))
+      + metric('Points per airfare', num(award.result.source, 0), award.currency)
+      + metric('Points left', num(result.left, 0), `includes ${num(reserve, 0)} in reserve`)
+      + metric('Airfares per 100,000 points', num(result.per100k)))
+      + awardSummary(award) + notice('Airfare equivalents assume the same fare repeats. They do not cover lodging, other cash, PTO or award availability.')
+  })
+}
+
+export function opportunity(root: HTMLElement) {
+  root.innerHTML = `<div class="calculator-layout">
+  <form class="panel" aria-label="Opportunity cost inputs"><h2>Comparable awards</h2><div class="fields">
+  ${textField('currency', 'Points currency for all entries', 'Airline miles')}${numberField('party', 'Travelers in every award', 4, parties)}
+  ${selectField('scope', 'Scope for every entry', 'round', [['round', 'Round-trip airfare'], ['one', 'One-way airfare']])}
+  ${numberField('premium', 'Selected or premium points', 480000)}
+  ${numberField('baseline', 'Base cabin points', 72000)}
+  ${numberField('alternative', 'Alternative airfare points', 72000, { min: 1 })}
+  </div><p class="fine">Enter total points for everyone. An upgrade comparison assumes the base cabin was already in your plan.</p>
+  </form>${resultBox('What else could you buy?')}</div>`
+  bindLive(root, () => {
+    const premium = numeric(root, 'premium')
+    const base = numeric(root, 'baseline')
+    const alternative = numeric(root, 'alternative')
+    const currency = raw(root, 'currency')
+    const party = numeric(root, 'party')
+    if (premium === null || base === null || alternative === null || !party || !currency) {
+      outputs(root).innerHTML = notice('Enter valid comparable points costs, currency and party size.')
+      return
+    }
+    const total = equivalents(premium, alternative)!
+    const extra = equivalents(premium, alternative, base)!
+    const scope = raw(root, 'scope') === 'one' ? 'one-way airfares' : 'round-trip airfares'
+    outputs(root).innerHTML = tileGroup(metric('Total alternative equivalents', num(total.ratio, 4), `${total.whole} whole + ${num(total.left, 0)} ${currency}`)
+      + metric('Incremental equivalents', num(extra.ratio, 4), `${extra.whole} whole + ${num(extra.left, 0)} ${currency}`)
+      + metric('Incremental points', num(extra.difference, 0), currency))
+      + notice(`Each equivalent represents one of the entered alternative ${scope} for ${party}. ${extra.difference < 0 ? 'The selected option saves points versus the baseline.' : 'Each additional trip still needs cash, time and availability.'}`)
+  })
+}
+
+const dimensions = ['Scenery', 'Adventure', 'Personal excitement', 'Group enjoyment', 'Culture and food', 'Novelty']
+const profileDefaults = [25, 25, 20, 15, 10, 5]
+const profileStorage = 'epp-profile-v1'
+const validProfile = (value: unknown): value is number[] => Array.isArray(value) && value.length === dimensions.length
+  && destinationScore(value, dimensions.map(() => 10)) === 100
+
+export function profile(root: HTMLElement) {
+  const weights = safeLoad(profileStorage, validProfile) ?? profileDefaults
+  root.innerHTML = `<div class="calculator-layout">
+  <form class="panel" aria-label="Destination score inputs"><h2>What matters to you?</h2>
+  <div class="rating-grid">${dimensions.map((d, i) => `<fieldset><legend>${d}</legend><div class="fields">
+    ${numberField('w' + i, 'Weight (%)', weights[i], { max: 100, step: .1 })}
+    ${numberField('r' + i, 'Trip rating (0–10)', [10, 9, 10, 9, 8, 9][i], { max: 10, step: .1 })}
+    </div></fieldset>`).join('')}</div>
+    <div class="actions"><button data-save type="button">Save weights</button><button data-reset type="button">Clear save and reset</button></div>
+    <p class="feedback" role="status"></p>
+  </form>${resultBox('Destination Experience Score')}</div>`
+  const currentWeights = () => dimensions.map((_, i) => numeric(root, 'w' + i) ?? NaN)
+  const feedback = root.querySelector<HTMLElement>('.feedback')!
+  root.querySelector('[data-save]')!.addEventListener('click', () => {
+    const values = currentWeights()
+    feedback.textContent = !validProfile(values) ? 'Enter valid weights totaling 100% before saving.'
+      : setLocal(profileStorage, values) ? 'Weights saved in this browser.' : 'Browser storage is unavailable.'
+  })
+  root.querySelector('[data-reset]')!.addEventListener('click', () => {
+    profileDefaults.forEach((w, i) => field(root, 'w' + i).value = String(w))
+    feedback.textContent = setLocal(profileStorage) ? 'Saved weights cleared. Default weights restored.' : 'Default weights restored. Browser storage is unavailable.'
+    render()
+  })
+  function render() {
+    const weights = currentWeights()
+    const ratings = dimensions.map((_, i) => numeric(root, 'r' + i))
+    const value = destinationScore(weights, ratings)
+    outputs(root).innerHTML = tileGroup(metric('Experience score', num(value, 1), '/ 100')
+      + metric('Total weight', num(weights.reduce((sum, n) => sum + n, 0), 1) + '%'))
+      + (value === null ? notice('Weights must total 100%. Enter every rating from 0 to 10.')
+        : notice('Use this personal score in your award comparison or annual plan. Rate cabin comfort separately.'))
+  }
+  bindLive(root, render)
+}
+
+export function tripCost(root: HTMLElement) {
+  const categories = [['air', 'Award airfare taxes and fees ($)', 100], ['lodging', 'Lodging and resort fees ($)', 800],
+    ['ground', 'Ground transport and parking ($)', 200], ['meals', 'Dining ($)', 350],
+    ['activities', 'Activities ($)', 100], ['misc', 'Bags, positioning, insurance and other ($)', 50]] as const
+  root.innerHTML = `<div class="calculator-layout">
+  <form class="panel" aria-label="Trip cost inputs"><h2>Whole-party cash</h2><div class="fields">
+  ${categories.map(([name, title, value]) => numberField(name, title, value, dollar)).join('')}
+  ${numberField('cashFare', 'Cash booking airfare ($)', 500, dollar)}
+  ${numberField('cashHotel', 'Cash booking lodging ($)', 800, dollar)}</div>
+  <h3>Points used and your valuations</h3><div class="fields">
+  ${textField('airName', 'Airfare points currency', 'Airline miles')}${numberField('airPoints', 'Points used for airfare', 72000)}
+  ${numberField('airValue', 'Airfare value (¢ per point)', 1, { max: 100, step: .01 })}
+  <label class="field"><span>Airfare value sensitivity (¢)</span><input name="valueRange" type="range" min="0" max="10" step=".01" value="1"></label>
+  ${textField('hotelName', 'Lodging points currency', 'Hotel points')}${numberField('hotelPoints', 'Points used for lodging', 0)}
+  ${numberField('hotelValue', 'Hotel value (¢ per point)', .6, { max: 100, step: .01 })}
+  ${numberField('des', 'Experience score (0–100)', 90, score)}</div></form>
+  ${resultBox('The full bill')}</div>`
+  const ranger = field(root, 'valueRange')
+  ranger.addEventListener('input', () => { field(root, 'airValue').value = ranger.value })
+  field(root, 'airValue').addEventListener('input', () => { if (numeric(root, 'airValue') !== null) ranger.value = field(root, 'airValue').value })
+  bindLive(root, () => {
+    const components = categories.map(([name]) => cash(root, name))
+    const actual = totalCash(components)
+    const hypothetical = totalCash([cash(root, 'cashFare'), cash(root, 'cashHotel'), ...components.slice(2)])
+    const air = numeric(root, 'airPoints')
+    const hotel = numeric(root, 'hotelPoints')
+    const names = [raw(root, 'airName'), raw(root, 'hotelName')]
+    const rates = [numeric(root, 'airValue'), numeric(root, 'hotelValue')]
+    const same = names[0].toLowerCase() === names[1].toLowerCase()
+    const usesBoth = air !== null && air > 0 && hotel !== null && hotel > 0
+    const validCosts = air !== null && hotel !== null && (!air || names[0]) && (!hotel || names[1])
+      && (!same || !usesBoth || rates[0] === rates[1])
+    const costPoints = same ? { [names[0]]: (air ?? 0) + (hotel ?? 0) } : { [names[0]]: air ?? 0, [names[1]]: hotel ?? 0 }
+    const values = same ? { [names[0]]: (air ? rates[0] : rates[1]) ?? NaN } : { [names[0]]: rates[0] ?? NaN, [names[1]]: rates[1] ?? NaN }
+    const combined = validCosts && actual !== null ? generalizedCost(actual, costPoints, values) : null
+    const des = numeric(root, 'des')
+    const efficiency = combined && des !== null ? 100000 * des / combined : null
+    outputs(root).innerHTML = tileGroup(metric('Actual cash', money(actual)) + metric('Cash booking alternative', money(hypothetical))
+      + metric('Cash + personal points value', money(combined === null ? null : Math.round(combined)))
+      + metric('Travel efficiency', num(efficiency, 1), 'experience per $1,000 combined'))
+      + (validCosts ? `<p>${Object.entries(costPoints).filter(([, n]) => n).map(([name, n]) => `${num(n, 0)} ${esc(name)}`).join(' · ') || 'Zero points used.'}</p>`
+        : notice('Enter both points amounts and a name for each currency used. The same currency needs the same valuation.'))
+      + (actual === null ? notice('Enter every actual cash component. Use zero only for an expense that does not apply.') : '')
+      + notice('The cash alternative uses the comparator airfare and lodging with all other costs held fixed. Point valuations are your own assumptions.')
+  })
+}
