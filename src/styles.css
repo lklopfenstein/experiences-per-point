@@ -176,6 +176,9 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: #436334; flex: 0
 .toolbar { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 1rem; }
 .toolbar p { margin-bottom: 0; color: var(--muted); font-size: .87rem; }
 .end-links { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1.4rem; }
+.worked-example { margin-top: 2.2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.worked-example h2 { font-size: clamp(1.35rem, 2.45vw, 1.9rem); letter-spacing: -.04em; }
+.worked-example p { max-width: 76ch; color: var(--muted); }
 fieldset { min-width: 0; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 .75rem; }
 legend { font-weight: 800; font-size: .88rem; }
 .rating-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .42rem; }

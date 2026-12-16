@@ -44,6 +44,10 @@ Workers Builds supplies `WORKERS_CI` and `WORKERS_CI_BRANCH`. Production uses th
 
 After deployment, check all eight routes and [the public sitemap](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml).
 
+Production pages include the public Cloudflare Web Analytics beacon. View aggregate visits and loading performance in [Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics). The browser tests intercept the script so automated checks do not inflate traffic. The site never passes calculator fields or saved plans to the beacon.
+
+The root-level hexadecimal text file contains the public IndexNow ownership key. Keep that file available to participating search engines when submitting the URLs from the sitemap. Google Search Console uses its own site verification and sitemap submission process.
+
 ## Calculations
 
 - **Airfare scope** defaults to the whole party, round trip. Enter both directions separately or choose an explicitly symmetric estimate. One-way results are labeled.

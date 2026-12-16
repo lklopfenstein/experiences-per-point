@@ -90,7 +90,8 @@ const methodology = `
 <p>Utility is subjective and additive. A repeat cap is available if revisits are less desirable. The model uses complete costs you enter, including separate already-owned partner and hotel point balances. Use the award comparison tool to calculate rounded transfer requirements first. Enter confirmed net source costs and existing miles used as separate costs. The solver does not schedule transfers, pool increments or credit leftover miles for later trips.</p>
 <p>Scenario mode can include estimates and unknown inventory if the resource costs are complete. Known seat shortages and unavailable trips are excluded in either mode. The results model what feasibly fits under your inputs. Availability and transfer rules can change before you book.</p></section>
 <section id="privacy"><h2>Data and privacy</h2>
-<p>The site uses illustrative prices and manually entered data. There is no live fare feed, linked loyalty account, automated booking, tracking code or sign-in. Calculations run in your browser. Saving a profile, comparison or annual plan stores it in this browser when you choose to save. You can clear those saves on their respective pages. Annual plan exports contain the data you enter, so use traveler aliases when sharing. Record the date and source of any fare you intend to book.</p>
+<p>Cloudflare Web Analytics measures page views, referring sites and page performance without analytics cookies. Calculator inputs, scores, traveler aliases and saved plans stay in your browser. The site sends no form values to analytics.</p>
+<p>Prices are illustrative or entered by you. Check current fares, availability and transfer rules with your provider before booking. You can save a profile, comparison or annual plan in this browser and clear the saves on their respective pages. Annual plan exports contain the data you enter, so use traveler aliases when sharing.</p>
 </section></div>`
 
 const guide: Record<string, string> = {
@@ -102,17 +103,51 @@ const guide: Record<string, string> = {
   planner: 'Start with the controlled six-trip demo or enter your own dates and costs. The exact solver checks up to 16 candidates, including cash-paid options.'
 }
 
+const examples = {
+  compare: {
+    title: 'Award flight comparison and CPP calculator',
+    question: 'How can a 1.5¢ redemption beat a 10¢ redemption?',
+    answer: 'Suppose a $10,100 ticket costs 100,000 miles plus $100, and a $475 ticket costs 25,000 miles plus $100. For the same travelers, cash and time, a destination score of 95 for the second trip beats 70 for the first. You get 38 experience units per 10,000 miles versus 7. Try changing the cabin and acceptable cash fare to see what comfort costs.'
+  },
+  'vacation-yield': {
+    title: 'Airline miles and transfer bonus calculator',
+    question: 'How many round trips can 200,000 points cover?',
+    answer: 'For four travelers at 18,000 miles each, a round trip takes 72,000 miles. With a hypothetical 125% bonus on a 1:1 transfer, each group airfare needs 32,000 source points. A 200,000-point balance covers six such airfares with 8,000 points left. Lodging, meals and time off can still limit the trips you take.'
+  },
+  'opportunity-cost': {
+    title: 'Points and cabin upgrade opportunity cost calculator',
+    question: 'How many other flights does a cabin upgrade cost?',
+    answer: 'If the family would spend 72,000 miles in economy or 480,000 in premium, the upgrade consumes 408,000 extra miles. At 72,000 miles per alternative family airfare, that covers five whole airfares with 48,000 miles left. Count the full 480,000 only when you would otherwise skip the original flight.'
+  },
+  'destination-profile': {
+    title: 'Personal travel preferences and destination score calculator',
+    question: 'How do I put a number on a trip I want?',
+    answer: 'Suppose scenery carries 60% of your decision and culture carries 40%. Rate scenery 9 out of 10 and culture 7, and the weighted score is 82 out of 100. Keep the weights fixed while you rate other destinations to make a fair comparison.'
+  },
+  'trip-cost': {
+    title: 'Total vacation cost and points vs. cash calculator',
+    question: 'How much cash does an award trip still need?',
+    answer: 'A family paying $100 in award fees, $800 for lodging, $200 for transportation, $350 for meals and $150 for activities and extras needs $1,600 in cash. Valuing 72,000 miles at 1¢ each adds $720 to the comparison cost. Your actual cash budget still needs to cover $1,600.'
+  },
+  planner: {
+    title: 'Annual vacation optimizer for points, cash and PTO',
+    question: 'What changes when my travel budget shrinks?',
+    answer: 'In the illustrative plan, 360,000 airline miles, $8,000 and 25 PTO days cover five trips worth 450 utility points. Cut cash to $3,200 or PTO to 10 days and only two fit. Require the premium option to see how many destination days and how much utility you give up under your own limits.'
+  }
+}
+
 export const pages = [
-  { slug: '', title: 'Stop maximizing cents. Start maximizing memories.', description: 'Put cents per point to the test. Compare award travel and use a free annual optimizer to get more of the trips you want from your points.', body: home },
+  { slug: '', title: 'Travel rewards calculators and vacation planner', description: 'Test the cents per point illusion, compare award flights and plan a year of travel around your points, cash budget and vacation days.', body: home },
   ...tools.map(([slug, label, description]) => ({
-    slug, title: slug === 'planner' ? 'Annual vacation optimizer' : label,
+    slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
       <h1>${slug === 'planner' ? 'Optimize your year.' : label}</h1><p>${guide[slug]}</p></div></section>
       <div class="wrap tool-body">${tool(slug)}
+      <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),
-  { slug: 'methodology', title: 'Methodology and mathematical proofs', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
+  { slug: 'methodology', title: 'Cents per point vs. Experiences Per Point explained', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
 ]
 
@@ -123,6 +158,14 @@ export const escape = (value: unknown) => String(value).replace(/[&<>"']/g, char
 export function pageHtml(page: typeof pages[number], site: string, assets: { js: string; css: string }, indexable: boolean) {
   const title = `${page.title} | ${brand}`
   const url = `${site}/${page.slug ? page.slug + '/' : ''}`
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': page.slug ? 'WebPage' : 'WebSite',
+    name: page.slug ? page.title : brand,
+    description: page.description,
+    url, inLanguage: 'en',
+    ...(page.slug ? { isPartOf: { '@type': 'WebSite', name: brand, url: site + '/' } } : {})
+  }
   const nav = (href: string, label: string) => `<a href="${href}"${href === `/${page.slug}/` ? ' aria-current="page"' : ''}>${label}</a>`
   const logo = '<a class="brand" href="/"><span aria-hidden="true">✦</span><strong>Experiences<span> Per Point</span></strong></a>'
   return `<!doctype html>
@@ -132,6 +175,8 @@ export function pageHtml(page: typeof pages[number], site: string, assets: { js:
 <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
 <meta property="og:image" content="${escape(site)}/assets/social.jpg"><meta property="og:image:alt" content="A hiker overlooks a dark green Nordic fjord">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>` : ''}
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets.css}">${page.slug !== 'methodology' && page.slug !== '404' ? `<script type="module" src="${assets.js}"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
@@ -141,5 +186,7 @@ ${button('/planner/', 'Plan my year')}
 <footer class="site-footer"><div class="wrap footer-inner">
 <div>${logo}<p>Stop maximizing cents. Start maximizing memories.</p></div>
 <nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Annual optimizer')}${nav('/methodology/', 'Methodology')}</nav>
-<p class="fine">Free to use · No account needed</p></div></footer></body></html>`
+<p class="fine">Free to use · <a href="/methodology/#privacy">Data and privacy</a></p></div></footer>
+${indexable ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b6b2c6893e1d4037a85440044cab574c"}'></script>` : ''}
+</body></html>`
 }

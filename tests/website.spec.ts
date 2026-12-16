@@ -4,6 +4,12 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const routes = ['/', '/compare/', '/vacation-yield/', '/opportunity-cost/', '/destination-profile/', '/trip-cost/', '/planner/', '/methodology/']
 
+test.beforeEach(async ({ context }) => {
+  // Local checks should never count as public website visits.
+  await context.route('https://static.cloudflareinsights.com/beacon.min.js', route =>
+    route.fulfill({ contentType: 'text/javascript', body: '', headers: { 'Access-Control-Allow-Origin': '*' } }))
+})
+
 test('controlled sticker experiment leaves utility, experience density and annual plan fixed', async ({ page }) => {
   await page.goto('/')
   const slider = page.getByRole('slider', { name: 'Retail sticker price slider' })
@@ -135,6 +141,9 @@ for (const route of routes) {
       expect(markup).toContain(`property="og:image" content="${liveUrl}/assets/social.jpg"`)
       expect(markup).not.toContain('noindex')
       expect(markup).not.toContain('localhost')
+      expect(markup.match(/data-cf-beacon=/g)).toHaveLength(1)
+      const data = markup.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1]
+      expect(JSON.parse(data!)).toMatchObject({ url: liveUrl + route, '@type': route === '/' ? 'WebSite' : 'WebPage' })
     }
     const failures: string[] = []
     page.on('pageerror', e => failures.push(e.message))
@@ -167,9 +176,11 @@ test('public SEO files and static pages work without JavaScript', async ({ brows
     for (const route of routes) expect(await sitemap.text()).toContain(`<loc>${origin}${route}</loc>`)
   } else {
     expect(home).toContain('noindex,follow')
+    expect(home).not.toContain('data-cf-beacon')
   }
   const missing = await request.get('/missing/')
   expect(missing.status()).toBe(404)
+  expect(await missing.text()).not.toContain('data-cf-beacon')
   const context = await browser.newContext({ javaScriptEnabled: false })
   try {
     const page = await context.newPage()
