@@ -3,12 +3,25 @@ import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
 import { escape, pageHtml, pages } from '../src/pages.ts'
 
-const deployUrl = process.env.SITE_URL
+// Cloudflare's build URL may include a deployment hash before the project name.
+// Index the permanent project hostname, even on the project's first build.
+function pagesOrigin(deployment: string | undefined) {
+  if (!deployment) return undefined
+  const host = new URL(deployment).hostname
+  const project = host.match(/^(?:[a-z0-9-]+\.)?([a-z0-9-]+)\.pages\.dev$/)
+  return project ? `https://${project[1]}.pages.dev` : undefined
+}
+
+const onPages = process.env.CF_PAGES === '1'
+const isPreview = onPages && process.env.CF_PAGES_BRANCH !== 'main'
+const deployUrl = process.env.SITE_URL || (onPages ? pagesOrigin(process.env.CF_PAGES_URL) : undefined)
+if (onPages && !isPreview && !deployUrl) {
+  throw new Error('Set SITE_URL to the public HTTPS origin in the Cloudflare Pages production settings.')
+}
 const site = new URL(deployUrl || 'http://localhost:3000')
 if (deployUrl && (site.protocol !== 'https:' || site.href !== site.origin + '/')) {
   throw new Error('SITE_URL must be a public HTTPS origin, without a path or credentials.')
 }
-const isPreview = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH !== 'main'
 const indexable = Boolean(deployUrl) && !isPreview
 
 await rm('dist', { recursive: true, force: true })

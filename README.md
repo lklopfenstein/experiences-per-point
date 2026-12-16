@@ -6,7 +6,7 @@ The production build is eight static pages. Calculator inputs stay in the browse
 
 ## Run locally
 
-Use Node.js 22 or newer.
+Use Node.js 22.6 or newer. Cloudflare Pages uses the version in `.node-version`.
 
 ```sh
 npm ci
@@ -26,7 +26,7 @@ Set `CHROMIUM_PATH` if you want to use a compatible Chromium already installed o
 
 ## Cloudflare Pages
 
-Use a public Pages project on the free plan. In **Workers & Pages → Create application → Pages → Connect to Git**, select the GitHub repository and configure the following.
+In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **Workers & Pages → Create application**. Use the **Pages** option, then **Import an existing Git repository**. Connect GitHub, select `experiences-per-point`, and use these settings for the free static site.
 
 | Setting | Value |
 | --- | --- |
@@ -35,11 +35,13 @@ Use a public Pages project on the free plan. In **Workers & Pages → Create app
 | Root directory | Repository root |
 | Build command | `npm run build` |
 | Build output directory | `dist` |
-| Production build environment variables | `NODE_VERSION=22` and `SITE_URL=https://<your-project>.pages.dev` |
+| Environment variables | Leave empty for the default Pages address |
 
-Use the actual Pages production hostname in `SITE_URL`. If the site later moves to a custom domain, update that value, rebuild and redirect the old public hostname in Cloudflare. The build sets canonical URLs and social previews and generates `robots.txt` and an eight-page `sitemap.xml`. Builds with no `SITE_URL` and Cloudflare preview branches get a `noindex,follow` directive and no sitemap. The app uses explicit index files, a custom 404 and Cloudflare Pages headers.
+Click **Save and Deploy**. Cloudflare builds and hosts the site independently of your computer. Each push to `main` triggers a new production build.
 
-After the initial production deploy, check all routes and the sitemap under the assigned public hostname. Submit the sitemap in Google Search Console and share the public Pages URL. The experimental prices and excluded private materials never need to be uploaded to Cloudflare.
+The build derives the permanent Pages address from `CF_PAGES_URL` for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set `SITE_URL` to a public HTTPS origin if you later use a custom domain. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit the sitemap. The build includes explicit index files, a custom 404 and Cloudflare Pages headers.
+
+After deployment, check all eight routes and `/sitemap.xml` at the permanent Pages address. Share that address with travelers.
 
 ## Calculations
 
