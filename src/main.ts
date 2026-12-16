@@ -1,3 +1,4 @@
+import { setupDirectory } from './directory.ts'
 import { setupAnnual } from './annual.ts'
 import { cabinDemo } from './cabins.ts'
 import { compare, illusion, opportunity, profile, tripCost, yieldTool } from './calculators.ts'
@@ -26,3 +27,6 @@ if (demo) {
 
 const annual = document.querySelector<HTMLElement>('#long-game')
 if (annual) setupAnnual(annual)
+
+const directory = document.querySelector<HTMLElement>('[data-directory]')
+if (directory) setupDirectory(directory)

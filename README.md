@@ -4,7 +4,7 @@
 
 A free travel rewards site that asks what your points can buy you in experiences. Move the sticker price without changing a trip, compare full-party awards, or find the best combination of vacations across points, cash, PTO and dates.
 
-The production build is eight static pages. Calculator inputs stay in the browser. No backend, accounts, paid infrastructure or API keys are required.
+The production build is nine static pages. Calculator inputs stay in the browser. No backend, accounts, paid infrastructure or API keys are required.
 
 ## Run locally
 
@@ -42,7 +42,7 @@ With Workers Builds connected, each push to `main` triggers a new production dep
 
 Workers Builds supplies `WORKERS_CI` and `WORKERS_CI_BRANCH`. Production uses the Worker's public address for canonical links, social previews, `robots.txt` and the eight-page sitemap. Set the build variable `SITE_URL` to the new HTTPS origin if you use a custom domain or fork this project. Cloudflare preview branches and local builds without a public origin receive `noindex,follow` and omit both sitemap formats. Cloudflare Pages builds can still derive an origin from `CF_PAGES_URL`.
 
-After deployment, check all eight routes and both [XML](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml) and [plain-text](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.txt) sitemaps. Both are generated from the same public routes and advertised in `robots.txt`. If Search Console reports a read error, inspect the affected URL with **Test live URL** and check **Page fetch**. The text version provides an alternative submission URL. An HTTP 200 alone does not confirm that Google processed the file or indexed the pages.
+After deployment, check all nine routes and both [XML](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.xml) and [plain-text](https://experiences-per-point.lklopfenstein.workers.dev/sitemap.txt) sitemaps. Both are generated from the same public routes and advertised in `robots.txt`. If Search Console reports a read error, inspect the affected URL with **Test live URL** and check **Page fetch**. The text version provides an alternative submission URL. An HTTP 200 alone does not confirm that Google processed the file or indexed the pages.
 
 Production pages include the public Cloudflare Web Analytics beacon. View aggregate visits and loading performance in [Cloudflare Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics). The browser tests intercept the script so automated checks do not inflate traffic. The site never passes calculator fields or saved plans to the beacon.
 
@@ -101,3 +101,10 @@ Browser storage is opt-in through the Save controls and can be cleared from each
 | `src/pages.ts` and `src/styles.css` | Pre-rendered pages and site layout |
 | `scripts/build.ts` | Static build, bundled assets and SEO metadata |
 | `tests/` | Mathematical fixtures, seeded exhaustive cross-check and browser coverage |
+
+
+## Transfer partner directory
+
+The /transfer-partners/ page is a U.S. snapshot, dated December 16, 2026. Update the date, sources, program entries and special rates in src/partners.ts together after checking issuer terms. Include direct transfers only, combine Flying Blue across Air France and KLM, and keep shopping portals and alliance bookings separate. A null rate displays “Check rate” for variable or uncertain offers. Base rates exclude temporary promotions. No lookup depends on a live API. The build generates /transfer-partners.csv from the same data. The search filters static HTML and the complete list works with scripting disabled.
+
+The directory links to each source. Additional sources include [AwardWallet](https://awardwallet.com/mile-transfer-times), [Frequent Miler](https://frequentmiler.com/transfer-partner-master-list/), and Seats.aero. When sources disagree, prefer current issuer terms and dated program changes. The directory is not a guarantee of availability. Some legacy and corporate programs are account-specific. The annual calculator remains an independent 1-to-1 example.

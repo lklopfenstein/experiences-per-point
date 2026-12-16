@@ -1,3 +1,4 @@
+import { partnerPage } from './partners.ts'
 import { annualSection } from './annual.ts'
 import { boston, bostonMath, cabinBoard } from './cabins.ts'
 const brand = 'Experiences Per Point'
@@ -169,6 +170,7 @@ export const pages = [
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),
+  { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Find which points go to Southwest, JetBlue, Alaska, Hyatt, Accor and more. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage },
   { slug: 'methodology', title: 'Cents per point vs. Experiences Per Point explained', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
 ]
@@ -202,12 +204,12 @@ ${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).repla
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets.css}">${page.slug !== 'methodology' && page.slug !== '404' ? `<script type="module" src="${assets.js}"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
-${logo}<nav aria-label="Main navigation">${nav('/compare/', 'Compare seats')}${nav('/#tools', 'All tools')}${nav('/methodology/', 'How it works')}</nav>
+${logo}<nav aria-label="Main navigation">${nav('/compare/', 'Compare seats')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/#tools', 'All tools')}</nav>
 ${button('/planner/', 'Plan my year')}
 </div></header><main id="main">${page.body}</main>
 <footer class="site-footer"><div class="wrap footer-inner">
 <div>${logo}<p>Stop maximizing cents. Start maximizing memories.</p></div>
-<nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Annual optimizer')}${nav('/methodology/', 'Methodology')}</nav>
+<nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Annual optimizer')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/methodology/', 'Methodology')}</nav>
 <p class="fine">Free to use · <a href="/methodology/#privacy">Data and privacy</a></p></div></footer>
 ${indexable ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b6b2c6893e1d4037a85440044cab574c"}'></script>` : ''}
 </body></html>`

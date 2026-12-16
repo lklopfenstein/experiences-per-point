@@ -279,7 +279,7 @@ export function yieldTool(root: HTMLElement) {
   ${numberField('reserve', 'Points to keep in reserve', 0)}</div>
   ${awardFields('y', boston.economy)}
   <button type="button" data-bonus>Try a 25% bonus</button>
-  <p class="fine">Repeated airfare assumes each transfer is rounded independently. For an award that mixes existing miles with a transfer, this tool shows the first airfare.</p>
+  <p class="fine"><a href="/transfer-partners/">Find your transfer rate</a>. Each transfer is rounded separately. For an award that mixes existing miles with a transfer, this tool shows the first airfare.</p>
   </form>${resultBox('How far could it go?')}</div>`
   const bonusInput = field(root, 'ybonus')
   const bonusRange = document.createElement('div')

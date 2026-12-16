@@ -88,7 +88,7 @@ export const annualSection = `<section id="long-game" aria-labelledby="year-titl
         <p>Check which airlines you can use, how many points you earn on normal purchases and what the card costs each year. The best choice depends on your flights and spending.</p>
       </details>
       <h3>Find the flight first.</h3>
-      <p><a href="https://www.southwest.com/">Southwest</a>, <a href="https://www.jetblue.com/">JetBlue</a> and <a href="https://www.alaskaair.com/">Alaska Airlines</a> can offer good value. Check your route, dates and fees. Each card has its own list of airline partners.</p>
+      <p><a href="https://www.southwest.com/">Southwest</a>, <a href="https://www.jetblue.com/">JetBlue</a> and <a href="https://www.alaskaair.com/">Alaska Airlines</a> can offer good value. Check your route, dates and fees. <a href="/transfer-partners/">See where your card points can go</a>.</p>
       <h3>Watch for a transfer bonus.</h3>
       <p>If your dates are flexible, watch for a deal that gives you extra miles when you move points to your airline. In our example, a 25% bonus turns <strong>8,000 points into 10,000 miles.</strong></p>
       <p>Check that the seats are still there before moving points. You usually can’t move them back. If you find a great fare now, it may be worth booking today.</p>
@@ -121,7 +121,7 @@ export const annualSection = `<section id="long-game" aria-labelledby="year-titl
     <div class="hotel-copy">
       <h3 id="hotel-title">Where will you stay?</h3>
       <p>We check <strong>World of Hyatt</strong> and <strong>Accor Live Limitless</strong> for hotel deals. Depending on the city, you may find a lower cash price or a good deal using points in the <strong>Bilt Travel Portal</strong>.</p>
-      <p>Look up the same room for the same dates on the hotel’s website and in the portal. Compare the full price with taxes and fees, and check if you can cancel.</p>
+      <p><a href="/transfer-partners/?kind=hotels">Check hotel transfer partners</a>. Look up the same room for the same dates on the hotel’s website and in the portal. Compare the full price with taxes and fees, and check if you can cancel.</p>
       <a class="text-link" href="/trip-cost/">Add up the whole trip <span aria-hidden="true">↗</span></a>
     </div>
     <div class="hotel-math">

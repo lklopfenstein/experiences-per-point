@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const routes = ['/', '/compare/', '/vacation-yield/', '/opportunity-cost/', '/destination-profile/', '/trip-cost/', '/planner/', '/methodology/']
+const routes = ['/', '/compare/', '/vacation-yield/', '/opportunity-cost/', '/destination-profile/', '/trip-cost/', '/planner/', '/transfer-partners/', '/methodology/']
 
 test.beforeEach(async ({ context }) => {
   // Local checks should never count as public website visits.
@@ -423,4 +423,55 @@ test('a hotel can draw from the same yearly card balance as flights', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await stay.getByRole('link',{name:/Add up the whole trip/}).click()
   await expect(page).toHaveURL(/trip-cost\/$/)
+})
+
+test('partner directory compares cards for the same partner and filters in both directions', async ({page}) => {
+  await page.setViewportSize({width:320,height:844})
+  await page.goto('/')
+  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Transfer partners').click()
+  const blocks = page.locator('[data-program]:visible')
+  const result = page.locator('.rate-compare')
+  await expect(blocks).toHaveCount(14)
+  const csv = await page.request.get('/transfer-partners.csv')
+  expect(csv.ok()).toBe(true)
+  expect(await csv.text()).toContain('"World of Hyatt","Hotels","1000 to 1000","1000 to 1000 or 1000 to 750"')
+  await page.getByRole('button',{name:'Hyatt'}).click()
+  await expect(blocks).toHaveCount(2)
+  await expect(result.locator('li')).toHaveCount(2)
+  await expect(result).toContainText('1,000 or 750')
+  await blocks.last().locator('summary').click()
+  await expect(blocks.last()).toContainText('Sapphire Preferred')
+  await page.getByRole('button',{name:'JetBlue'}).click()
+  await expect(result).toContainText('800')
+  await expect(result).toContainText('600')
+  await page.getByLabel('My points').selectOption('amex')
+  await expect(blocks).toHaveCount(1)
+  await expect(result).toBeHidden()
+  await expect(blocks.first().locator('li:visible')).toHaveCount(1)
+  await page.getByRole('button',{name:'Alaska'}).click()
+  await expect(page.getByRole('status')).toContainText('No match')
+  await page.getByRole('button',{name:'Reset'}).click()
+  await page.getByLabel('Find a partner').fill('hawaiian')
+  await expect(blocks).toHaveCount(1)
+  await expect(blocks.first()).toContainText('Bilt Rewards')
+  await page.goto('/transfer-partners/?kind=hotels')
+  await expect(page.locator('[data-group=flights]:visible')).toHaveCount(0)
+  await expect(page.locator('[data-program=bilt] li:visible')).toHaveCount(7)
+  await page.getByRole('button',{name:'Accor'}).click()
+  await expect(result).toContainText('3,000')
+  await expect(result).toContainText('2,000')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('all partner names and examples remain available offline from static markup', async ({browser})=>{
+  const page = await browser.newPage({javaScriptEnabled:false})
+  try {
+    await page.goto('/transfer-partners/')
+    await expect(page.locator('.partner-controls')).toBeHidden()
+    await page.locator('[data-program=chase] summary').click()
+    await expect(page.locator('[data-program=chase] [data-partner=hyatt]')).toBeVisible()
+    await expect(page.locator('[data-program=bilt] [data-partner=southwest]')).toBeVisible()
+  } finally {
+    await page.close()
+  }
 })

@@ -1,6 +1,7 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { build } from 'esbuild'
+import { partnerCSV } from '../src/partners.ts'
 import { escape, pageHtml, pages } from '../src/pages.ts'
 
 // Cloudflare's build URL may include a deployment hash before the project name.
@@ -56,6 +57,7 @@ for (const page of pages) {
   await mkdir(directory, { recursive: true })
   await writeFile(directory + '/index.html', pageHtml(page, site.origin, assets, indexable))
 }
+await writeFile('dist/transfer-partners.csv', partnerCSV())
 await writeFile('dist/404.html', pageHtml({
   slug: '404', title: 'Page not found', description: 'Return to the travel rewards calculators.',
   body: '<section class="page-heading"><div class="wrap"><h1>Page not found.</h1><p>Head back to the <a href="/#tools">travel calculators</a>.</p></div></section>'
