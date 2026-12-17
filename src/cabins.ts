@@ -26,14 +26,14 @@ export function ticketStrip(n: number, limit = 3) {
 
 type Inputs = { [K in keyof typeof boston]: number | null }
 
-export function cabinBoard(values: Inputs, demo: boolean) {
+function cabinBoard(values: Inputs) {
   const { miles, economy, first, economyFare, firstFare, fee, budget, cost, weekends } = values
   if (miles === null || !economy || !first || budget === null || cost === null || weekends === null) {
     return '<p class="board-error">Enter your balance, both round-trip mileage prices and your weekend limits. Each ticket needs at least one mile.</p>'
   }
   const coach = cabinTrips(miles, economy, weekends, budget, cost)!
   const premium = cabinTrips(miles, first, weekends, budget, cost)!
-  const cabin = demo ? 'First class' : 'Business or first'
+  const cabin = 'Business or first'
   const gap = coach.trips - premium.trips
   const showValue = fee !== null && firstFare !== null && economyFare !== null
   const row = (name: string, price: number, fare: number | null, result: typeof coach) =>
@@ -50,19 +50,15 @@ export function cabinBoard(values: Inputs, demo: boolean) {
     verdict = `${plural(coach.trips, 'trip')} either way.`
     why = `Economy leaves ${num(coach.left)} miles. ${cabin} leaves ${num(premium.left)}. Weigh the comfort against the miles you’d keep.`
   }
-  if (demo && gap === 2) {
-    verdict = 'The upgrade costs 20,000 extra miles.'
-    why = 'That’s enough to fly to Boston and back twice more.'
-  }
   return `<table class="flight-table">
-      <caption>${num(miles)} miles ${demo ? '· Columbus to Boston and back' : '· Same route, round trip'}</caption>
+      <caption>${num(miles)} miles · Same route, round trip</caption>
       <thead><tr><th scope="col">Cabin</th><th scope="col">Round trip</th>${showValue ? '<th scope="col">Quoted value</th>' : ''}<th scope="col">Weekends away</th></tr></thead>
       <tbody>${row(cabin, first, firstFare, premium)}${row('Economy', economy, economyFare, coach)}</tbody>
     </table>
     <div class="takeaway"><strong>${esc(verdict)}</strong> ${esc(why)}</div>`
 }
 
-export const bostonMath = `<details class="fare-math"><summary>Where do 2¢ and 1¢ come from?</summary>
+const bostonMath = `<details class="fare-math"><summary>Boston example · What does a mile buy?</summary>
   <p>For these sample round trips, take the cash ticket price, subtract the $11.20 award fee and divide by the miles you spend.</p>
   <p><b>First class</b> · ($611.20 − $11.20) ÷ 30,000 = <b>2¢ per mile</b><br>
   <b>Economy</b> · ($111.20 − $11.20) ÷ 10,000 = <b>1¢ per mile</b></p>
@@ -95,6 +91,7 @@ export function cabinCalculator(root: HTMLElement) {
       </div><p class="fine">Value per mile = (cash price − fee) ÷ miles. Enter both fares and the fee to see the values above.</p>
     </details>
     <p class="fine" data-limits></p>
+    ${bostonMath}
   </form>`
   const form = root.querySelector('form')!
   const result = root.querySelector('[data-board]')!
@@ -117,7 +114,7 @@ export function cabinCalculator(root: HTMLElement) {
       miles: n('miles'), first: n('first'), economy: n('economy'),
       fee: cash(form,'fee'), firstFare: cash(form,'firstFare'), economyFare: cash(form,'economyFare'),
       weekends: weekend ?? Number.MAX_SAFE_INTEGER, budget: budget ?? 0, cost: cost ?? 0
-    }, false)
+    })
     limits.textContent = `${weekend === null ? 'No time limit applied.' : plural(weekend, 'weekend') + ' available.'} ${budget === null ? 'No cash limit applied.' : money(budget)+' available at '+money(cost)+' per trip.'} Assumes repeat availability at the same price.`
   }
   form.addEventListener('input',render)
