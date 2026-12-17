@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { redemptions, tiers } from '../src/redemptions.ts'
-import { programs, rates } from '../src/partners.ts'
+import { partnerCSV, programs, rates } from '../src/partners.ts'
 
 test('each source and partner is distinct and each published rate is positive', () => {
   assert.equal(new Set(programs.map(p=>p.id)).size,programs.length)
@@ -33,10 +33,27 @@ test('U.S. partner counts, bonus-free examples and card exceptions', () => {
 test('each transfer partner has a search tier, destination guidance and a booking tip', () => {
   const keys = new Set(programs.flatMap(p=>p.partners))
   assert.deepEqual(new Set(Object.keys(redemptions)), keys)
+  const ranked = tiers.flatMap(t => t.partners)
+  assert.deepEqual(new Set(ranked), keys)
+  assert.equal(ranked.length, keys.size)
   for (const key of keys) {
-    const [tier, destinations, advice] = redemptions[key]
-    assert.ok(Object.hasOwn(tiers,tier))
+    const [destinations, advice] = redemptions[key]
     assert.ok(destinations.trim() && advice.trim())
     if (key === 'shop') assert.match(destinations,/no travel destinations/)
+  }
+})
+
+test('CSV follows the editorial order across and within tiers', () => {
+  const csv = partnerCSV()
+  assert.ok(csv.indexOf('"Southwest Rapid Rewards"') < csv.indexOf('"Air Canada Aeroplan"'))
+  assert.ok(csv.indexOf('"Delta SkyMiles"') < csv.indexOf('"Aer Lingus AerClub · Avios"'))
+  assert.ok(csv.indexOf('"Emirates Skywards"') < csv.indexOf('"Air India Maharaja Club"'))
+  let last = 0
+  for (const { tier, partners } of tiers) {
+    for (const key of partners) {
+      const index = csv.indexOf(`"${tier}","${redemptions[key][0]}","${redemptions[key][1]}"`)
+      assert.ok(index > last, key)
+      last = index
+    }
   }
 })
