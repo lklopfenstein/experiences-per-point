@@ -275,6 +275,7 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
 .harbor-inner img { position: absolute; width: 54%; height: auto; right: -3%; bottom: 1.8rem; }
 .route-intro { position: relative; z-index: 1; width: 55%; }
 .route-name { font-size: clamp(.84rem,1.22vw,1rem); font-weight: 750; display:flex; align-items:center; gap:.45rem; margin-bottom:1.1rem; }
+.route-name small { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--green); border-right:1px solid #9cae96; padding-right:.75rem; margin-right:.25rem; }
 .route-name b { font-size:.72em; background: #e4ebdb; padding:.11rem .32rem; border-radius:4px; color:#365541; letter-spacing:.07em; }
 .route-name span { color:#2d7568; font-size:1.4em; line-height:1; margin-inline:.3rem; }
 .harbor h1 { font-size:clamp(2.75rem,5.53vw,4.75rem); line-height:1.04; letter-spacing:-.066em; color:#142f29; margin-bottom:1.13rem; text-wrap:initial; }
@@ -304,10 +305,18 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
 .flight-actions { display:flex; gap:1rem; justify-content:space-between; align-items:flex-start; padding:1.1rem 0; }
 .flight-actions .button { background:#14312b; color:var(--cream); border-color:transparent; flex:none; }
 .flight-actions .button:hover { color:var(--lime); }
-.fare-math, .more-tools, .experiment-drawer { background:none; border:none; padding:.65rem 0; margin:0; }
-.fare-math { max-width:42rem; }
-.fare-math summary, .more-tools summary { color:#265d4f; }
-.fare-math p { margin:.8rem 0; }
+.flight-actions details, .more-tools, .experiment-drawer { background:none; border:none; padding:.65rem 0; margin:0; }
+.flight-actions details { max-width:42rem; }
+.flight-actions summary, .more-tools summary { color:#265d4f; }
+.flight-actions p { margin:.8rem 0; }
+.fare-examples ul { list-style:none; margin:0; padding:0; }
+.fare-examples li { padding:.85rem 0; border-top:1px solid var(--border); }
+.fare-examples small { display:block; color:var(--muted); }
+.fare-examples dl { display:grid; grid-template-columns:1fr 1fr 1.15fr; margin:.55rem 0 0; font-variant-numeric:tabular-nums; }
+.fare-examples dl div { padding:.35rem .5rem; }
+.fare-examples dl div:last-child { background:#e2edca; color:#23473d; border-radius:.4rem; }
+.fare-examples dt { font-size:.8rem; }
+.fare-examples dd { margin:0; font:800 1.1rem/1.5 var(--heading); }
 .simple-tools { padding-block:2.8rem 3.4rem; }
 .simple-tools h2 { font-size:clamp(1.8rem,3.6vw,2.9rem); }
 .pathways { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-block:1.25rem .5rem; }
@@ -379,6 +388,10 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
 @media (min-width:721px) and (max-width:1030px) {
   .route-intro > p:last-child { max-width:89%; }
   .harbor-inner img { right:-3%; width:51%; bottom:3rem; }
+}
+@media(max-width:420px) {
+  .route-name b { display:none; }
+  .fare-examples dl div { padding-inline:.25rem; }
 }
 @media(max-width:390px) {
   .brand { font-size:.9rem; gap:.3rem; }

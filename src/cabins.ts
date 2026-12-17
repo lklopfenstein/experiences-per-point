@@ -33,6 +33,7 @@ export function cabinBoard(values: Inputs, demo: boolean) {
   }
   const coach = cabinTrips(miles, economy, weekends, budget, cost)!
   const premium = cabinTrips(miles, first, weekends, budget, cost)!
+  const cabin = demo ? 'First class' : 'Business or first'
   const gap = coach.trips - premium.trips
   const showValue = fee !== null && firstFare !== null && economyFare !== null
   const row = (name: string, price: number, fare: number | null, result: typeof coach) =>
@@ -42,12 +43,12 @@ export function cabinBoard(values: Inputs, demo: boolean) {
   let verdict = 'Neither ticket fits yet.'
   let why = limit === 0 ? 'Check your available weekends and cash per trip.' : 'Both tickets cost more miles than you have.'
   if (gap) {
-    const winner = gap > 0 ? 'Economy' : 'First class'
+    const winner = gap > 0 ? 'Economy' : cabin
     verdict = `${winner} buys ${plural(Math.abs(gap), 'more trip')}.`
-    why = `${num(miles)} miles cover ${plural(coach.flights, 'economy ticket')} or ${plural(premium.flights, 'first-class ticket')}.${limit < Math.max(coach.flights, premium.flights) ? ' Your cash and time allow '+plural(limit,'trip')+'.' : ''}`
+    why = `${num(miles)} miles cover ${plural(coach.flights, 'economy ticket')} or ${plural(premium.flights, 'ticket')} up front.${limit < Math.max(coach.flights, premium.flights) ? ' Your cash and time allow '+plural(limit,'trip')+'.' : ''}`
   } else if (coach.trips) {
     verdict = `${plural(coach.trips, 'trip')} either way.`
-    why = `Economy leaves ${num(coach.left)} miles. First class leaves ${num(premium.left)}. Weigh the comfort against the miles you’d keep.`
+    why = `Economy leaves ${num(coach.left)} miles. ${cabin} leaves ${num(premium.left)}. Weigh the comfort against the miles you’d keep.`
   }
   if (demo && gap === 2) {
     verdict = 'The upgrade costs 20,000 extra miles.'
@@ -56,13 +57,13 @@ export function cabinBoard(values: Inputs, demo: boolean) {
   return `<table class="flight-table">
       <caption>${num(miles)} miles ${demo ? '· Columbus to Boston and back' : '· Same route, round trip'}</caption>
       <thead><tr><th scope="col">Cabin</th><th scope="col">Round trip</th>${showValue ? '<th scope="col">Quoted value</th>' : ''}<th scope="col">Weekends away</th></tr></thead>
-      <tbody>${row('First class', first, firstFare, premium)}${row('Economy', economy, economyFare, coach)}</tbody>
+      <tbody>${row(cabin, first, firstFare, premium)}${row('Economy', economy, economyFare, coach)}</tbody>
     </table>
     <div class="takeaway"><strong>${esc(verdict)}</strong> ${esc(why)}</div>`
 }
 
 export const bostonMath = `<details class="fare-math"><summary>Where do 2¢ and 1¢ come from?</summary>
-  <p>Take the cash ticket price, subtract the $11.20 award fee and divide by the miles you spend.</p>
+  <p>For these sample round trips, take the cash ticket price, subtract the $11.20 award fee and divide by the miles you spend.</p>
   <p><b>First class</b> · ($611.20 − $11.20) ÷ 30,000 = <b>2¢ per mile</b><br>
   <b>Economy</b> · ($111.20 − $11.20) ÷ 10,000 = <b>1¢ per mile</b></p>
   <p>The higher first-class fare pushes up cents per mile. If you’d buy economy, the $611.20 sticker price overstates what you save. Choosing economy leaves enough miles for two more trips.</p>
@@ -75,7 +76,7 @@ export function cabinCalculator(root: HTMLElement) {
     <div class="toolbar"><h2>Round-trip miles</h2><button type="button" data-cabin-reset>Reset example</button></div>
     <div class="basic-prices">
       ${numberField('miles', 'Miles you have', boston.miles)}
-      ${numberField('first', 'First class', boston.first, {min: 1})}
+      ${numberField('first', 'Business or first', boston.first, {min: 1})}
       ${numberField('economy', 'Economy', boston.economy, {min: 1})}
     </div>
     <p class="fine">Example for one traveler, CMH ⇄ BOS. Use your whole group’s miles in one program.</p>
@@ -88,7 +89,7 @@ export function cabinCalculator(root: HTMLElement) {
     <details><summary>Compare cents per mile</summary>
       <p class="fine">Optional. Use the cash price of each ticket on the same dates and the fee you pay with miles.</p>
       <div class="basic-prices">
-      ${numberField('firstFare','First class cash price ($)',null,dollars)}
+      ${numberField('firstFare','Business or first cash price ($)',null,dollars)}
       ${numberField('economyFare','Economy cash price ($)',null,dollars)}
       ${numberField('fee','Award fee for either cabin ($)',11.2,dollars)}
       </div><p class="fine">Value per mile = (cash price − fee) ÷ miles. Enter both fares and the fee to see the values above.</p>

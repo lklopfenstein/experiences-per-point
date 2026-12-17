@@ -1,3 +1,4 @@
+import { num } from './ui.ts'
 import { partnerPage } from './partners.ts'
 import { annualSection } from './annual.ts'
 import { boston, bostonMath, cabinBoard } from './cabins.ts'
@@ -15,13 +16,35 @@ const arrow = '<span aria-hidden="true">↗</span>'
 const button = (href: string, label: string, secondary = false) => `<a class="button${secondary ? ' secondary' : ''}" href="${href}">${label} ${arrow}</a>`
 const tool = (route: string) => `<div id="tool" data-tool="${route}"><noscript><p class="note">Enable JavaScript to use this calculator. The examples and methodology are available below.</p></noscript></div>`
 
+// Keep these dated one-way prices separate from the illustrative round-trip calculator.
+const fares = [
+  { route: 'Columbus → Boston', flight: 'AA4642', program: 'AAdvantage', economy: 7500, business: 15000 },
+  { route: 'Seattle → San Francisco', flight: 'AS619', program: 'Atmos Rewards', economy: 6500, business: 20000 },
+  { route: 'New York JFK → London Heathrow', flight: 'AA142', program: 'AAdvantage', economy: 30000, business: 77000 }
+]
+const fareExamples = `<details class="fare-examples">
+  <summary>See three flights from Seats.aero</summary>
+  <p>How many miles could you keep for your next trip? We compared cabins on the same nonstop flight using the same rewards program.</p>
+  <p>One way per person on <time datetime="2027-01-12">January 12, 2027</time>. Both cabins added $5.60 in taxes per ticket.</p>
+  <ul>${fares.map(({route, flight, program, economy, business}) => `<li>
+    <strong>${route}</strong> <small>${flight} · ${program}</small>
+    <dl>
+      <div><dt>Economy</dt><dd>${num(economy)}</dd></div>
+      <div><dt>Business</dt><dd>${num(business)}</dd></div>
+      <div><dt>Miles saved</dt><dd>${num(business - economy)}</dd></div>
+    </dl>
+  </li>`).join('')}</ul>
+  <p>On the Seattle flight, the 13,500 miles you’d keep could cover two more one-way tickets at 6,500 miles each, with 500 miles left. You’d still need seats at that price and cash for taxes.</p>
+  <p class="fine">We checked <a href="https://seats.aero/">Seats.aero</a> on <time datetime="2026-12-17">December 17, 2026</time>. We use its business class label for the higher cabin. U.S. airlines may call it first class. Prices and availability change. Check your dates with the airline.</p>
+</details>`
+
 const home = `
 <section class="harbor">
   <div class="wrap harbor-inner">
     <div class="route-intro">
-      <p class="route-name">Columbus <b>CMH</b> <span role="img" aria-label="round trip">⇄</span> Boston <b>BOS</b></p>
+      <p class="route-name"><small>Sample fares</small> Columbus <b>CMH</b> <span role="img" aria-label="round trip">⇄</span> Boston <b>BOS</b></p>
       <h1>A better seat<br>or <em>two more trips?</em></h1>
-      <p>With <strong>30,000 miles</strong>, you could spend three weekends in Boston flying economy. Upgrade to first class and you’re down to one.</p>
+      <p>Economy usually costs fewer miles than business or first class. In this example, <strong>30,000 miles</strong> can cover three round trips in economy or one in first class.</p>
     </div>
     <img src="/assets/boston.svg" alt="" width="850" height="520" fetchpriority="high">
   </div>
@@ -30,7 +53,7 @@ const home = `
   <div class="flight-paper">
     <div class="fare-board">${cabinBoard(boston,true)}</div>
   </div>
-  <div class="flight-actions">${bostonMath}${button('/compare/', 'Try my own miles')}</div>
+  <div class="flight-actions"><div>${fareExamples}${bostonMath}</div>${button('/compare/', 'Try my own miles')}</div>
 </section>
 ${annualSection}
 <section class="wrap simple-tools" id="tools">
@@ -110,7 +133,7 @@ const methodology = `
 </section></div>`
 
 const guide: Record<string, string> = {
-  compare: 'Enter your balance and two round-trip prices in miles. See how many trips each cabin buys.',
+  compare: 'Compare economy with business or first class. Use round-trip prices from the same program for the same dates.',
   'vacation-yield': 'Enter your balance and the round-trip price for one person. Adjust for a group or a transfer bonus if needed.',
   'opportunity-cost': 'If you’re already flying economy, only the extra miles count toward the upgrade. Try this Columbus to Boston example.',
   'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
@@ -152,7 +175,7 @@ const examples = {
 }
 
 export const pages = [
-  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'Compare first class with three economy trips to Boston. Estimate annual points from everyday spending and see what a transfer bonus could buy.', body: home },
+  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'Compare economy with business or first class. See a Boston round-trip example, three one-way award fares and how many trips your miles could cover.', body: home },
   ...tools.map(([slug, label, description]) => ({
     slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
