@@ -1,4 +1,5 @@
 import { awardHero, fareExamples, fares } from './awardFares.ts'
+import { realTrips } from './bookings.ts'
 import { partnerPage } from './partners.ts'
 import { annualSection } from './annual.ts'
 const brand = 'Experiences Per Point'
@@ -16,6 +17,7 @@ const button = (href: string, label: string, secondary = false) => `<a class="bu
 const tool = (route: string) => `<div id="tool" data-tool="${route}"><noscript><p class="note">Enable JavaScript to use this calculator. The examples and methodology are available below.</p></noscript></div>`
 
 const home = awardHero(fares, `<div class="flight-actions">${fareExamples}${button('/compare/', 'Try my own miles')}</div>`) + `
+${realTrips}
 ${annualSection}
 <section class="wrap simple-tools" id="tools">
   <h2>What are you planning?</h2>

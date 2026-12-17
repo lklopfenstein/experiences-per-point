@@ -546,3 +546,32 @@ test('all partner names and examples remain available offline from static markup
     await page.close()
   }
 })
+
+test('real bookings show whole-group round-trip totals independently of one-way fares', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } })
+  try {
+    await page.goto('/#real-trips')
+    const section = page.locator('#real-trips')
+    await expect(section).toContainText('the whole group, both ways')
+    const rows = section.getByRole('listitem')
+    await expect(rows).toHaveCount(6)
+    for (const [to, from, when, total, people, higherTaxes] of [
+      ['Fort Lauderdale, FL', 'Columbus, OH', 'February', '24,000', 4, false],
+      ['San Juan, Puerto Rico', 'Columbus, OH', 'November', '18,000', 2, false],
+      ['Phoenix, AZ', 'Columbus, OH', 'Spring break', '40,000', 2, false],
+      ['San Antonio, TX', 'Cleveland, OH', 'Spring break', '104,000', 4, false],
+      ['Liberia, Costa Rica', 'Columbus, OH', 'March', '72,000', 4, true],
+      ['Reykjavík, Iceland', 'Pittsburgh, PA', 'August', '62,000', 2, true],
+    ] as const) {
+      const row = rows.filter({ hasText: to })
+      await expect(row).toBeVisible()
+      await expect(row).toContainText(`From ${from} · ${when}`)
+      await expect(row).toContainText(`${total} points total`)
+      await expect(row).toContainText(`Round trip for ${people}`)
+      await expect(row.getByText('Plus higher international taxes')).toHaveCount(higherTaxes ? 1 : 0)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  } finally {
+    await page.close()
+  }
+})

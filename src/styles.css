@@ -410,6 +410,24 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .flight-table td { overflow-wrap:anywhere; }
 }
 
+/* Round trips we booked */
+.bookings { max-width:1130px; border-top:1px solid var(--border); padding-block:clamp(1.5rem,4vw,3.5rem); display:grid; grid-template-columns:2fr 3fr; gap:clamp(1rem,5vw,4rem); align-items:center; }
+.bookings h2 { color:#14312b; font-size:clamp(2rem,4vw,3.3rem); }
+.bookings p:last-child { color:#43534a; margin:0; }
+.bookings ul { list-style:none; padding:0; margin:0; line-height:1.4; }
+.bookings li { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.2rem .7rem; padding:.85rem 0; }
+.bookings li + li { border-top:1px solid var(--border); }
+.bookings li div:last-of-type { color:#145c50; text-align:right; font-variant-numeric:tabular-nums; }
+.bookings small { display:block; color:var(--muted); }
+.bookings li > small { flex-basis:100%; }
+@media (max-width:900px) {
+  .bookings { grid-template-columns:1fr; gap:.8rem; }
+}
+@media (max-width:500px) {
+  .bookings li { display:block; }
+  .bookings li div:last-of-type { margin-top:.35rem; text-align:left; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .6rem; }
+}
+
 /* Recurring earnings and transfer timing */
 #long-game { background:#e8eee0; margin-top:1.45rem; padding-block:clamp(2rem,4.6vw,4rem); }
 .year-layout { display:grid; max-width:1130px; grid-template-columns:minmax(0,1fr) minmax(0,.98fr); gap:clamp(1.5rem,5vw,5rem); align-items:center; }
