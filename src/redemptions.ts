@@ -5,12 +5,12 @@ import type { Partner } from './partners.ts'
 // Each issuer and the CSV use this same order, independent of transfer bonuses.
 export const tiers: { tier: string; label: string; partners: Partner[] }[] = [
   { tier: 'A', label: 'Start here', partners: [
-    'southwest', 'alaska', 'united', 'hyatt', 'american', 'jetblue', 'canada', 'blue', 'choice',
-    'iberia',
+    'southwest', 'alaska', 'jetblue', 'hyatt', 'accor',
+    'united', 'american', 'canada', 'blue', 'choice', 'iberia',
   ] },
   { tier: 'B', label: 'Worth comparing', partners: [
     'delta', 'ba', 'avianca', 'hilton', 'virgin', 'red', 'wyndham', 'ihg', 'turkish',
-    'amtrak', 'marriott', 'lingus', 'accor', 'frontier', 'qatar', 'singapore', 'jal', 'ana',
+    'amtrak', 'marriott', 'lingus', 'frontier', 'qatar', 'singapore', 'jal', 'ana',
     'cathay', 'qantas', 'copa', 'mexico', 'tap', 'finnair', 'sas', 'eva', 'radisson',
   ] },
   { tier: 'C', label: 'Special cases', partners: [
@@ -65,7 +65,7 @@ export const redemptions: Record<Partner, Lead> = {
   ihg: ['London, New York, Washington DC', 'Compare Holiday Inn Express rooms near transit on busy weekends. Check whether your card qualifies for a fourth reward night.'],
   hilton: ['San Diego, Chicago, Honolulu', 'Check standard rewards at Hampton and Hilton Garden Inn. Eligible elites should compare five consecutive nights on points.'],
   marriott: ['Boston, Seattle, Montréal', 'Try five nights at a Fairfield or Residence Inn. Compare the full points quote with cash including parking.'],
-  accor: ['Lisbon, Paris, Madrid', 'Look for budget ibis stays near transit. Compare the euro discount with the number of flexible points you would give up.'],
+  accor: ['International stays in Lisbon, Paris or Madrid', 'Look for budget ibis stays near transit. Compare the euro discount with the number of flexible points you would give up.'],
   gha: ['Bangkok, Kuala Lumpur, Dubai', 'Compare eligible stays at participating hotels. Check the cash balance after applying DISCOVERY Dollars.'],
   leading: ['Rome, Florence, Paris', 'Check independent hotels for a single special night. Compare the required card points with several nights elsewhere.'],
   prefer: ['Mexico City, London, New York', 'Confirm that the property accepts your intended points or certificate redemption for those dates. Check remaining fees.'],
