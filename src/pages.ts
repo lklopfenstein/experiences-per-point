@@ -21,22 +21,14 @@ const home = `
     <div class="route-intro">
       <p class="route-name">Columbus <b>CMH</b> <span role="img" aria-label="round trip">⇄</span> Boston <b>BOS</b></p>
       <h1>A better seat<br>or <em>two more trips?</em></h1>
-      <p>With <strong>30,000 miles</strong>, fly first class once or economy three times. First class still wins on cents per point.</p>
+      <p>With <strong>30,000 miles</strong>, you could spend three weekends in Boston flying economy. Upgrade to first class and you’re down to one.</p>
     </div>
     <img src="/assets/boston.svg" alt="" width="850" height="520" fetchpriority="high">
   </div>
 </section>
 <section class="wrap flight-demo" id="proof" data-cabin-demo aria-label="Boston round-trip example">
   <div class="flight-paper">
-    <div data-board class="fare-board" aria-live="polite" aria-atomic="true">${cabinBoard(boston,true)}</div>
-    <div data-time hidden class="weekend-picker">
-      <div><strong>How many weekends can you get away?</strong>
-      <span>Sample fares for one · $400 per trip · $1,200 budget</span></div>
-      <div class="time-choices" role="group" aria-label="Available weekends">
-        ${[1,2,3].map(n => `<button type="button" data-weekends="${n}" aria-pressed="${n === 3}" aria-label="${n} ${n===1?'weekend':'weekends'}">${n}</button>`).join('')}
-      </div>
-    </div>
-    <noscript><p>Illustrative fares for one traveler with three free weekends and $1,200 for three $400 trips.</p></noscript>
+    <div class="fare-board">${cabinBoard(boston,true)}</div>
   </div>
   <div class="flight-actions">${bostonMath}${button('/compare/', 'Try my own miles')}</div>
 </section>
@@ -119,7 +111,7 @@ const methodology = `
 
 const guide: Record<string, string> = {
   compare: 'Enter your balance and two round-trip prices in miles. See how many trips each cabin buys.',
-  'vacation-yield': 'Enter your balance, party size and round-trip miles per person. You can add a transfer bonus if you have one.',
+  'vacation-yield': 'Enter your balance and the round-trip price for one person. Adjust for a group or a transfer bonus if needed.',
   'opportunity-cost': 'If you’re already flying economy, only the extra miles count toward the upgrade. Try this Columbus to Boston example.',
   'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
   'trip-cost': 'Replace the example amounts with your trip totals. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
@@ -170,7 +162,7 @@ export const pages = [
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),
-  { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Find which points go to Southwest, JetBlue, Alaska, Hyatt, Accor and more. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage },
+  { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Explore redemption tiers, destination sweet spots and booking tips. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage },
   { slug: 'methodology', title: 'Cents per point vs. Experiences Per Point explained', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
 ]

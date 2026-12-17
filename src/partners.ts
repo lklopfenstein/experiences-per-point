@@ -1,3 +1,4 @@
+import { redemptions, tiers } from './redemptions.ts'
 import { esc, num } from './ui.ts'
 
 // U.S. direct transfers only. Rates are [source, destination] examples, never promotional multipliers.
@@ -24,7 +25,7 @@ const hotels = {
 }
 const other = { amtrak: 'Amtrak Guest Rewards · Rail', shop: 'Shop Your Way · Retail' }
 const labels = { ...air, ...hotels, ...other }
-type Partner = keyof typeof labels
+export type Partner = keyof typeof labels
 type Rate = readonly [number, number]
 type Program = {
   id: string; name: string; note: string; source: string
@@ -129,22 +130,21 @@ export function rates(p: Program, key: Partner): Rate[] {
 
 const groups = { flights:'Airlines', hotels:'Hotels', other:'Other' }
 const category = (key: Partner) => key in air ? 'flights' : key in hotels ? 'hotels' : 'other'
-const rank = (key: Partner) => ['southwest','jetblue','alaska','hyatt','accor'].indexOf(key)
 // One partner per row so the downloaded chart and the website share the same rates.
 export function partnerCSV() {
   const keys = (Object.keys(labels) as Partner[]).filter(key=>programs.some(p=>p.partners.includes(key)))
   const rows = [
-    ['Partner','Category', ...programs.map(p=>p.name)],
+    ['Partner','Category', ...programs.map(p=>p.name),'Redemption tier','Sweet spots','Booking tip'],
     ...keys.map(key=>[labels[key],groups[category(key)],...programs.map(p=>{
       if (!p.partners.includes(key)) return ''
       return rates(p,key).map(([from,to])=>from+' to '+to).join(' or ') || 'Check rate'
-    })]),
+    }),...redemptions[key]]),
     ['U.S. guide',reviewed,...programs.map(p=>p.note)],
     ['Sources','',...programs.map(p=>p.source)],
     ['How to read','Send to receive. Blank means no direct transfer listed. Confirm in your account.'],
     ...programs.flatMap(p=>Object.entries(p.tips??{}).map(([key,tip])=>[p.name,labels[key as Partner],tip]))
   ]
-  return '\uFEFF'+rows.map(row=>[...row,...Array(programs.length+2-row.length).fill('')]
+  return '\uFEFF'+rows.map(row=>[...row,...Array(programs.length+5-row.length).fill('')]
     .map(cell=>'"'+cell.replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
 }
 
@@ -153,18 +153,25 @@ function partnerRow(p: Program, key: Partner) {
   const aliases = key === 'red' && !p.partners.includes('virgin') ? 'Virgin Atlantic' : key === 'miles' ? 'Miles and More' : ''
   const options = rates(p,key)
   const value = options.length ? `<span>${num(options[0][0])}</span><span class="rate-arrow">to</span><b>${options.map(r=>num(r[1])).join(' or ')}</b>` : 'Check rate'
-  return `<li data-partner="${key}" data-alias="${aliases}"><div>${esc(labels[key])}${tip ? `<small>${esc(tip)}</small>` : ''}</div><div class="rate">${value}</div></li>`
+  const [,destinations,advice] = redemptions[key]
+  return `<li id="${p.id}-${key}" data-partner="${key}" data-group="${category(key)}" data-alias="${aliases}">
+    <details class="lead"><summary>
+      <span><strong>${esc(labels[key])}</strong><span class="places">${key==='shop'?'':'Sweet spots · '}${esc(destinations)}</span></span>
+      <span class="rate">${value}</span>
+    </summary>
+    <p>${esc(advice)}</p>${tip ? `<p class="rule">${esc(tip)}</p>` : ''}
+    <div data-compare></div></details></li>`
 }
 
 function programBlock(p: Program) {
-  const sections = Object.entries(groups).map(([id,label])=>{
-    const entries = p.partners.filter(k=>category(k)===id).sort((a,b) =>
-      (rank(a)<0?9:rank(a)) - (rank(b)<0?9:rank(b)) || labels[a].localeCompare(labels[b],'en'))
+  const sections = Object.entries(tiers).map(([tier,label])=>{
+    const entries = p.partners.filter(k=>redemptions[k][0]===tier)
+      .sort((a,b)=>labels[a].localeCompare(labels[b],'en'))
     if (!entries.length) return ''
-    return `<section data-group="${id}"><h3>${label}</h3><ul>${entries.map(k=>partnerRow(p,k)).join('')}</ul></section>`
+    return `<section data-tier="${tier}"><h3>Tier ${tier} · ${label}</h3><ul>${entries.map(k=>partnerRow(p,k)).join('')}</ul></section>`
   }).join('')
   return `<details data-program="${p.id}" ${p.id==='bilt'?'open':''}>
-    <summary><span>${p.name}</span><small>${p.partners.length} partners</small></summary>
+    <summary><span>${p.name}</span><small>${p.partners.length} partner${p.partners.length===1?'':'s'}</small></summary>
     <p>${esc(p.note)} <a href="${p.source}">Source</a></p>${sections}
   </details>`
 }
@@ -172,24 +179,18 @@ function programBlock(p: Program) {
 export const partnerPage = `<div class="directory">
   <section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span>U.S. transfers · <time datetime="${reviewed}">Dec 16, 2026</time></p>
   <h1>Where can my points go?</h1>
-  <p>Find a card or partner. <strong>1,000 to 800</strong> means you send 1,000 points and get 800 miles or points.</p>
+  <p>See where your points can stretch to more trips. Open any partner for booking tips and transfer rates.</p>
   </div></section>
   <div class="wrap partners" data-directory>
     <div class="partner-controls" hidden>
-      <div class="fields">
-        <label class="field">My points<select name="issuer"><option value="">All programs</option>${programs.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
-        <label class="field">Find a partner<input name="search" type="search" maxlength="70" placeholder="Try JetBlue"></label>
-        <label class="field">Show<select name="kind"><option value="">All partners</option>${Object.entries(groups).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
-      </div>
-      <div class="shortcuts">${['Southwest','JetBlue','Alaska','Hyatt','Accor'].map(s=>`<button type="button">${s}</button>`).join('')}<button type="button" data-clear>Reset</button></div>
+      <label class="field">Flexible points program<select name="issuer">${programs.map(p=>`<option value="${p.id}"${p.id==='chase'?' selected':''}>${p.name}</option>`).join('')}<option value="">All programs</option></select></label>
+      <p class="directory-status" role="status"></p>
     </div>
-    <p class="transfer-tip"><strong>Find the seat or room first.</strong> You usually can’t move points back.</p>
-    <div class="directory-meta"><p class="directory-status" role="status"></p>
-      <a href="/transfer-partners.csv" download>Download all rates (CSV)</a>
-    </div>
-    <section class="rate-compare" hidden><h2></h2><ul></ul></section>
-    <div class="partner-list">${programs.map(programBlock).join('')}</div>
-    <section class="directory-help">
+    <p class="transfer-tip"><strong>Find the seat or room first.</strong> Transfers usually can’t be reversed.</p>
+    <details class="directory-help"><summary>Tiers, rates and resources</summary>
+      <p>We rank partners by how easily U.S. travelers can book more economy trips and affordable stays. Tier A has broad appeal, Tier B shines on specific routes or dates, and Tier C needs a closer look at fees, availability or eligibility. Partners are alphabetical within each tier.</p>
+      <p>Sweet spots are ideas to search. Dates, departure city and card terms can change the order. <strong>1,000 to 800</strong> means you send 1,000 points and receive 800. Compare the points you give up plus taxes and fees with the cash price.</p>
+      <a href="/transfer-partners.csv" download>Download all rates and sweet spots (CSV)</a>
       <h2>What counts as a transfer?</h2>
       <p>You move points into a partner’s loyalty account. Booking a room in the Bilt Travel Portal uses a different price. <a href="/#hotels">Compare hotel options</a>.</p>
       <p>You might also book a flight through another airline. For example, seeing United on a flight search doesn’t mean your card can send points to United. Search for the program taking your points.</p>
@@ -197,6 +198,7 @@ export const partnerPage = `<div class="directory">
       <p>This U.S. guide covers ${programs.length} programs. Examples show regular rates before bonuses. Before sending points, check your card’s rate, minimum, fees and transfer time. “Check rate” means you’ll need the quote in your account. A missing program may be outside our coverage.</p>
       <p>We checked issuer guides, <a href="https://seats.aero/">Seats.aero</a>, <a href="${directory}">AwardWallet</a> and <a href="https://frequentmiler.com/transfer-partner-master-list/">Frequent Miler</a>, including <a href="https://frequentmiler.com/citi-adds-new-transfer-partner-copa-connectmiles/">Citi’s Copa rates</a>. This is a dated guide. Check your account for current terms.</p>
       <a href="/vacation-yield/" class="button">Try a transfer bonus</a>
-    </section>
+    </details>
+    <div class="partner-list">${programs.map(programBlock).join('')}</div>
   </div>
 </div>`

@@ -4,72 +4,84 @@ const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(
 
 export function setupDirectory(root: HTMLElement) {
   const issuer = field(root,'issuer')
-  const kind = field(root,'kind')
-  const query = field(root,'search')
   const status = root.querySelector<HTMLElement>('.directory-status')!
-  const controls = root.querySelector<HTMLElement>('.partner-controls')!
-  const blocks = root.querySelectorAll<HTMLDetailsElement>('[data-program]')
-  const compare = root.querySelector<HTMLElement>('.rate-compare')!
-  const list = compare.querySelector('ul')!
-  const presets = root.querySelectorAll<HTMLButtonElement>('.shortcuts button')
-  controls.hidden = false
-  const params = new URLSearchParams(location.search)
-  for (const input of [issuer,kind,query]) input.value = (params.get(input.name) ?? '').slice(0,70)
+  const blocks = [...root.querySelectorAll<HTMLDetailsElement>('[data-program]')]
+  root.querySelector<HTMLElement>('.partner-controls')!.hidden = false
+  const url = new URL(location.href)
+  const params = url.searchParams
+  const selected = params.get('issuer')
+  if (selected !== null && (!selected || blocks.some(b=>b.dataset.program===selected))) issuer.value = selected
+  else if (params.has('kind') || params.has('search')) issuer.value = ''
+
+  // Preserve existing links to hotel transfers and partner comparisons.
   function update() {
-    const term = normalize(query.value)
-    const active = issuer.value || kind.value || term
+    const kind = params.get('kind')
+    const term = normalize((params.get('search') ?? '').slice(0,70))
     let matches = 0
-    const rows: HTMLElement[] = []
     for (const block of blocks) {
-      let count = 0
       const eligible = !issuer.value || issuer.value === block.dataset.program
-      const name = normalize(block.querySelector('summary span')!.textContent + ' ' + block.dataset.program)
-      for (const group of block.querySelectorAll<HTMLElement>('[data-group]')) {
-        const show = eligible && (!kind.value || kind.value === group.dataset.group)
+      const name = block.querySelector('summary span')!.textContent!
+      let count = 0
+      for (const tier of block.querySelectorAll<HTMLElement>('[data-tier]')) {
         let visible = 0
-        for (const row of group.querySelectorAll<HTMLElement>('li')) {
-          const partner = normalize(row.firstElementChild!.firstChild!.textContent + ' ' + row.dataset.alias)
-          row.hidden = !show || !(partner.includes(term) || name.includes(term))
-          if (!row.hidden) {
-            visible++
-            rows.push(row)
-          }
+        for (const row of tier.querySelectorAll<HTMLElement>('[data-partner]')) {
+          const text = row.querySelector('summary')!.textContent + ' ' + row.dataset.alias + ' ' + name
+          row.hidden = !!((kind && kind !== row.dataset.group) || (term && !normalize(text).includes(term)))
+          if (!row.hidden) visible++
         }
+        tier.hidden = !visible
         count += visible
-        group.hidden = !visible
       }
-      block.hidden = !count
-      block.open = !!count && (!!active || block.dataset.program === 'bilt')
-      if (count) matches++
+      block.hidden = !eligible || !count
+      block.open = !block.hidden && !!(issuer.value || term || kind)
+      if (!block.hidden) matches += count
       block.querySelector('summary small')!.textContent = `${count} partner${count===1?'':'s'}`
     }
-    const single = term && matches > 1 && rows.every(row=>row.dataset.partner === rows[0].dataset.partner)
-    compare.hidden = !single
-    list.replaceChildren()
-    if (single) {
-      compare.querySelector('h2')!.textContent = rows[0].firstElementChild!.firstChild!.textContent
-      for (const row of rows) {
-        const block = row.closest('details')!
-        block.open = false
-        const li = document.createElement('li')
-        const name = document.createElement('span')
-        name.textContent = block.querySelector('summary span')!.textContent
-        li.append(name,row.querySelector('.rate')!.cloneNode(true))
-        list.append(li)
-      }
+    status.textContent = matches ? (kind || term ? 'Filtered results · ' : '') : 'No matching partners. '
+    if (kind || term) {
+      const clear = document.createElement('a')
+      clear.href = '?issuer=' + issuer.value
+      clear.textContent = 'View all partners'
+      status.append(clear)
     }
-    for (const btn of presets) if (!btn.hasAttribute('data-clear')) {
-      btn.setAttribute('aria-pressed',String(normalize(btn.textContent!)===term))
-    }
-    status.textContent = matches ? `${matches} rewards program${matches===1?'':'s'} · ${single ? 'Open a card below for its rules' : active ? 'Matching partners' : 'Open a program to see its partners'}`
-      : 'No match here. Reset the filters or try another name.'
   }
-  controls.addEventListener('input',update)
-  for (const btn of presets) btn.addEventListener('click',()=>{
-    if (btn.hasAttribute('data-clear')) issuer.value = ''
-    kind.value = ''
-    query.value = btn.hasAttribute('data-clear') || btn.getAttribute('aria-pressed')==='true' ? '' : btn.textContent!
+  issuer.addEventListener('change',()=>{
+    url.hash = ''
+    params.delete('kind')
+    params.delete('search')
+    params.set('issuer',issuer.value)
+    history.replaceState(null,'',url)
     update()
   })
+  // Build the expanded comparison from the same static rates, only on demand.
+  for (const lead of root.querySelectorAll<HTMLDetailsElement>('.lead')) {
+    lead.addEventListener('toggle',()=>{
+      const row = lead.closest<HTMLElement>('[data-partner]')!
+      const compare = lead.querySelector<HTMLElement>('[data-compare]')!
+      if (!lead.open || compare.childElementCount) return
+      for (const other of root.querySelectorAll(`[data-partner="${row.dataset.partner}"]`)) {
+        if (other===row) continue
+        const program = other.closest('[data-program]')!
+        const link = document.createElement('a')
+        link.href = '?issuer=' + program.getAttribute('data-program') + '#' + other.id
+        link.textContent = program.querySelector('summary span')!.textContent
+        const line = document.createElement('div')
+        line.append(link,other.querySelector('.rate')!.cloneNode(true))
+        compare.append(line)
+      }
+      if (compare.childElementCount) {
+        const title = document.createElement('strong')
+        title.textContent = 'Other ways to transfer here'
+        compare.prepend(title)
+      }
+    })
+  }
   update()
+  // Keep the same redemption in view when comparing another card's rules.
+  const target = document.getElementById(url.hash.slice(1))
+  if (target?.matches('[data-partner]') && root.contains(target) && !target.closest('[hidden]')) {
+    target.closest('details')!.open = true
+    target.querySelector('details')!.open = true
+    target.scrollIntoView({block:'center'})
+  }
 }

@@ -1,6 +1,5 @@
 import { setupDirectory } from './directory.ts'
 import { setupAnnual } from './annual.ts'
-import { cabinDemo } from './cabins.ts'
 import { compare, illusion, opportunity, profile, tripCost, yieldTool } from './calculators.ts'
 import { planner } from './planner.ts'
 
@@ -17,7 +16,6 @@ if (root) {
 
 const demo = document.querySelector<HTMLElement>('[data-cabin-demo]')
 if (demo) {
-  cabinDemo(demo)
   function openExperiment() {
     if (location.hash === '#experiment') document.querySelector<HTMLDetailsElement>('.experiment-drawer')!.open = true
   }
