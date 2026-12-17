@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { redemptions, tiers } from '../src/redemptions.ts'
 import { programs, rates } from '../src/partners.ts'
 
 test('each source and partner is distinct and each published rate is positive', () => {
@@ -27,4 +28,15 @@ test('U.S. partner counts, bonus-free examples and card exceptions', () => {
   assert.ok(!get('amex').partners.includes('etihad'))
   assert.ok(!get('citi').partners.includes('mexico'))
   assert.ok(!get('chase').partners.includes('alaska'))
+})
+
+test('each transfer partner has a search tier, destination guidance and a booking tip', () => {
+  const keys = new Set(programs.flatMap(p=>p.partners))
+  assert.deepEqual(new Set(Object.keys(redemptions)), keys)
+  for (const key of keys) {
+    const [tier, destinations, advice] = redemptions[key]
+    assert.ok(Object.hasOwn(tiers,tier))
+    assert.ok(destinations.trim() && advice.trim())
+    if (key === 'shop') assert.match(destinations,/no travel destinations/)
+  }
 })

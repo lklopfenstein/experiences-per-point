@@ -81,7 +81,9 @@ export const annualSection = `<section id="long-game" aria-labelledby="year-titl
       <h3>Pick a card that gives you choices.</h3>
       <p>Flexible points are card points you can move to different travel programs. Here are our favorites.</p>
       <ol class="card-picks" aria-label="Our favorite flexible points programs">
-        <li>Bilt</li><li>Chase</li><li>American Express</li>
+        <li><a href="/transfer-partners/?issuer=bilt">Bilt</a></li>
+        <li><a href="/transfer-partners/?issuer=chase">Chase</a></li>
+        <li><a href="/transfer-partners/?issuer=amex">American Express</a></li>
       </ol>
       <details class="card-why"><summary>Why does the card matter?</summary>
         <p>Other cards can be worth much less for this plan if they can’t get you the low fare. Imagine one card gets you a round trip for 10,000 points and another needs 20,000. The same 100,000 points buy 10 trips on one card and just 5 on the other.</p>

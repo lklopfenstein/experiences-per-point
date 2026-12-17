@@ -47,11 +47,7 @@ export function cabinBoard(values: Inputs, demo: boolean) {
     why = `${num(miles)} miles cover ${plural(coach.flights, 'economy ticket')} or ${plural(premium.flights, 'first-class ticket')}.${limit < Math.max(coach.flights, premium.flights) ? ' Your cash and time allow '+plural(limit,'trip')+'.' : ''}`
   } else if (coach.trips) {
     verdict = `${plural(coach.trips, 'trip')} either way.`
-    why = demo ? 'You have one free weekend. Take the better seat if you like, or keep 20,000 miles for later.'
-      : `Economy leaves ${num(coach.left)} miles. First class leaves ${num(premium.left)}. Weigh the comfort against the miles you’d keep.`
-  }
-  if (demo && gap === 1) {
-    why = 'Two economy trips use 20,000 miles. You keep 10,000 miles for another weekend.'
+    why = `Economy leaves ${num(coach.left)} miles. First class leaves ${num(premium.left)}. Weigh the comfort against the miles you’d keep.`
   }
   if (demo && gap === 2) {
     verdict = 'The upgrade costs 20,000 extra miles.'
@@ -59,7 +55,7 @@ export function cabinBoard(values: Inputs, demo: boolean) {
   }
   return `<table class="flight-table">
       <caption>${num(miles)} miles ${demo ? '· Columbus to Boston and back' : '· Same route, round trip'}</caption>
-      <thead><tr><th scope="col">Cabin</th><th scope="col">Round trip</th>${showValue ? '<th scope="col">Value</th>' : ''}<th scope="col">Weekends away</th></tr></thead>
+      <thead><tr><th scope="col">Cabin</th><th scope="col">Round trip</th>${showValue ? '<th scope="col">Quoted value</th>' : ''}<th scope="col">Weekends away</th></tr></thead>
       <tbody>${row('First class', first, firstFare, premium)}${row('Economy', economy, economyFare, coach)}</tbody>
     </table>
     <div class="takeaway"><strong>${esc(verdict)}</strong> ${esc(why)}</div>`
@@ -69,18 +65,9 @@ export const bostonMath = `<details class="fare-math"><summary>Where do 2¢ and 
   <p>Take the cash ticket price, subtract the $11.20 award fee and divide by the miles you spend.</p>
   <p><b>First class</b> · ($611.20 − $11.20) ÷ 30,000 = <b>2¢ per mile</b><br>
   <b>Economy</b> · ($111.20 − $11.20) ÷ 10,000 = <b>1¢ per mile</b></p>
-  <p>You get twice the quoted value per mile in first class. But would you actually pay $611.20? If you’d buy economy, that sticker price overstates what you save.</p>
+  <p>The higher first-class fare pushes up cents per mile. If you’d buy economy, the $611.20 sticker price overstates what you save. Choosing economy leaves enough miles for two more trips.</p>
   <p>Assume repeat seats on separate weekends at these example prices and $400 per weekend including the fee. Three trips need $1,200 and three free weekends. One trip needs $400 and one weekend.</p>
 </details>`
-
-export function cabinDemo(root: HTMLElement) {
-  const options = root.querySelectorAll<HTMLButtonElement>('[data-weekends]')
-  root.querySelector<HTMLElement>('[data-time]')!.hidden = false
-  options.forEach(button => button.addEventListener('click', () => {
-    options.forEach(option => option.setAttribute('aria-pressed', String(button === option)))
-    root.querySelector('[data-board]')!.innerHTML = cabinBoard({...boston, weekends: Number(button.dataset.weekends)}, true)
-  }))
-}
 
 export function cabinCalculator(root: HTMLElement) {
   const dollars = {step: .01}

@@ -164,8 +164,7 @@ export function planner(root: HTMLElement) {
     <h2>What fits this year?</h2>
     <div class="fields">${numberField('cash', 'Annual cash budget ($)', asDollars(b.cash), dollars)}
     ${b.currencies.map((c,i) => numberField('c'+i+'balance', (c.name || 'Currency '+(i+1)) + ' balance', c.balance)).join('')}
-    ${numberField('pto', 'PTO days available', b.pto, { step: .5 })}
-    ${selectField('goal', 'Optimize for', b.goal, Object.entries(goals))}</div></div>
+    ${numberField('pto', 'PTO days available', b.pto, { step: .5 })}</div></div>
     <div class="dark live-plan" data-plan-now aria-live="polite"></div></section>
     <div class="planner-inputs">
     <section class="panel"><h2>Fine-tune your plan</h2>
@@ -203,15 +202,17 @@ export function planner(root: HTMLElement) {
       ${b.currencies.map((c, j) => numberField(p + 'cost' + j, `${c.name || 'Currency ' + (j + 1)} spent`, Object.hasOwn(t.points, c.name) ? t.points[c.name] : 0)).join('')}
       </div>
       ${ratingField(p + 'score', 'Your rating (0–100)', t.score)}
+      <details${!b.scenario ? ' open' : ''}><summary>Check availability</summary><div class="fields">
+      ${numberField(p + 'seats', 'Seats available', t.seats, { max: 100, placeholder: 'Unknown if blank' })}
+      ${selectField(p + 'availability', 'Availability and rules', t.availability, [['estimate', 'Hypothetical or unknown'], ['entered', 'Seats, lodging and rules checked by me'], ['unavailable', 'Unavailable']])}
+      </div></details>
+      <details class="extras"><summary>Second rating, travelers and preferences</summary>
       ${numberField(p + 'partnerScore', 'Partner’s rating (optional)', t.partnerScore ?? null, {max: 100, placeholder: 'Solo if blank'})}
-      <details class="extras"${!b.scenario ? ' open' : ''}><summary>Travelers, seats and preferences</summary>
       <p class="fine">Use matching aliases to check overlaps. Use the same exclusive group for cash and award versions of one trip.</p>
       <div class="fields">
       ${textField(p + 'travelers', 'Traveler aliases (comma separated)', t.travelers.join(', '))}
       ${numberField(p + 'comfort', 'Cabin comfort (0–100)', t.comfort, allowScore)}
       ${numberField(p + 'novelty', 'Novelty score (0–100)', t.novelty, allowScore)}
-      ${numberField(p + 'seats', 'Seats available', t.seats, { max: 100, placeholder: 'Unknown if blank' })}
-      ${selectField(p + 'availability', 'Availability and rules', t.availability, [['estimate', 'Hypothetical or unknown'], ['entered', 'Seats, lodging and rules checked by me'], ['unavailable', 'Unavailable']])}
       ${textField(p + 'origin', 'Departure airport', t.origin)}
       ${numberField(p + 'layovers', 'Layovers per direction', t.layovers)}
       ${textField(p + 'group', 'Exclusive group (optional)', t.group)}
@@ -221,8 +222,10 @@ export function planner(root: HTMLElement) {
     <button type="button" data-action="add-trip"${trips.length >= MAX_TRIPS ? ' disabled' : ''}>Add candidate trip</button>
     </section></div>
     <div class="panel solve-controls">
-      <div>${selectField('force', 'Require this trip in a second plan', force, [['', 'No forced trip'], ...trips.map(t => [t.id, t.title || 'Untitled trip'] as const)])}
-      ${checkbox('scenario', 'Scenario mode · include estimates and unknown availability', b.scenario)}</div>
+      <details><summary data-options>Plan options</summary>
+      ${selectField('goal', 'Optimize for', b.goal, Object.entries(goals))}
+      ${selectField('force', 'Require this trip in a second plan', force, [['', 'No forced trip'], ...trips.map(t => [t.id, t.title || 'Untitled trip'] as const)])}
+      ${checkbox('scenario', 'Scenario mode · include estimates and unknown availability', b.scenario)}</details>
       <button type="submit" class="button">Calculate best plan <span aria-hidden="true">↗</span></button>
       <p class="fine is-dirty" hidden>Inputs changed. Calculate again to update your plan.</p>
     </div></form>
@@ -239,6 +242,7 @@ export function planner(root: HTMLElement) {
 
   function updateLabels(scenario: Scenario) {
     const {budget, trips} = scenario
+    root.querySelector('[data-options]')!.textContent = `Plan options · ${goals[budget.goal]} · ${budget.scenario ? 'Includes estimates' : 'Checked trips only'}`
     root.querySelector('[data-floor]')!.textContent = `Minimum rating ${num(budget.minScore)}/100 · ${money(budget.cashReserve)} cash reserved` +
       budget.currencies.filter(c => c.reserve).map(c => ` · ${num(c.reserve)} ${c.name} reserved`).join('')
     trips.forEach((trip, i) => {
