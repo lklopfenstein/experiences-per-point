@@ -116,7 +116,7 @@ export const annualSection = `<section id="long-game" aria-labelledby="year-titl
           ${numberField('miles', 'Miles per round-trip ticket', sample.miles, {min:1})}
         </details>
       </div>
-      <p class="fine">Sample fares for one traveler. Here, 1 card point buys 1 mile. Transfers go in groups of 1,000. The example bonus applies to every ticket. <a href="/planner/">Check cash and time off</a>.</p>
+      <p class="fine">Sample fares for one traveler. Here, 1 card point buys 1 mile. Transfers go in groups of 1,000. The example bonus applies to every ticket. <a href="/planner/">Plan my trips with points</a>.</p>
     </div>
   </div>
   <section class="wrap year-layout hotel-row" id="hotels" aria-labelledby="hotel-title">

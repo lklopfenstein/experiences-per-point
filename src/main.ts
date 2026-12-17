@@ -1,11 +1,10 @@
 import { setupDirectory } from './directory.ts'
 import { setupAnnual } from './annual.ts'
 import { compare, illusion, opportunity, profile, tripCost, yieldTool } from './calculators.ts'
-import { planner } from './planner.ts'
 
 const tools = {
   illusion, compare, 'vacation-yield': yieldTool, 'opportunity-cost': opportunity,
-  'destination-profile': profile, 'trip-cost': tripCost, planner
+  'destination-profile': profile, 'trip-cost': tripCost
 }
 
 const root = document.querySelector<HTMLElement>('[data-tool]')

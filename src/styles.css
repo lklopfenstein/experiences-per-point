@@ -569,3 +569,52 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .directory-status { font-size:.85rem; }
   .transfer-tip { font-size:.89rem; margin-bottom:.8rem; }
 }
+
+/* Points-only year planner */
+.page-heading:has(+ .tool-body [data-tool="planner"]) { padding-block:clamp(1.4rem,3vw,2.6rem); }
+.page-heading:has(+ .tool-body [data-tool="planner"]) h1 { font-size:clamp(2rem,4vw,3.6rem); }
+.points-plan { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:1.25rem; align-items:start; }
+.plan-entry .panel, .plan-answer { padding:clamp(1rem,2.3vw,1.65rem); border-radius:1rem; }
+.plan-entry .panel h2 { font-size:1.4rem; margin:0; }
+.plan-entry .fields { margin:.95rem 0 0; }
+.plan-entry [data-card-type] { margin-top:.8rem; }
+.plan-entry [data-stop], .plan-buttons { margin-top:1rem; }
+.plan-row-head, .plan-buttons, .plan-links { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.plan-row-head { justify-content:space-between; min-height:2rem; margin-bottom:.65rem; }
+.plan-entry :is([data-remove],[data-group],[data-forget]) { color:#215d50; background:none; border:none; padding:0; min-height:2rem; font-size:.875rem; text-decoration:underline; text-underline-offset:.2rem; }
+.stop-fields, .transfer-fields { display:grid; gap:.8rem; grid-template-columns:minmax(0,1fr) 5.5rem minmax(0,1.15fr); }
+.stop-fields > div { display:contents; }
+.stop-fields .field { align-self:end; }
+.stop-fields [data-group] { justify-self:start; grid-column:3; margin-top:-.6rem; }
+.plan-row-head a { display:none; color:#215d50; font-weight:700; font-size:.9rem; }
+.stop-fields > div, .transfer-fields > div { min-width:0; }
+.transfer-settings { background:none; border:none; border-top:1px solid var(--border); border-radius:0; padding:.65rem 0 0; margin:.5rem 0 0; }
+.transfer-settings summary { color:#215d50; font-size:.94rem; }
+.transfer-fields { grid-template-columns:minmax(0,1fr) minmax(9rem,auto); align-items:end; margin-top:.6rem; }
+.transfer-settings p { margin:.5rem 0 0; }
+.plan-entry .panel .stop-cost:not(:empty) { font-weight:750; line-height:1.45; color:#215d50; margin:.6rem 0 0; }
+.plan-entry .stop-cost:empty { display:none; }
+.plan-answer { position:sticky; top:1rem; background:#14312b; color:#fffef9; overflow-wrap:anywhere; }
+.plan-answer .eyebrow, .plan-answer strong { color:var(--lime); }
+.plan-answer .dot { background:var(--lime); }
+.plan-answer h2 { font-size:clamp(1.65rem,3vw,2.5rem); }
+.plan-answer ul { margin:1rem 0; padding:0; font-variant-numeric:tabular-nums; }
+.plan-answer li { display:flex; gap:.7rem; justify-content:space-between; border-top:1px solid #547369; padding:.65rem 0; }
+.plan-answer small { display:block; color:#ffd39c; }
+.plan-answer b { flex:none; }
+.plan-answer p:last-child { margin:0; }
+.plan-help { margin:1.3rem 0 .6rem; }
+.plan-links { font-size:.9rem; font-weight:700; color:#215d50; text-underline-offset:.2rem; }
+@media(max-width:980px) {
+  .points-plan { grid-template-columns:minmax(0,1fr); gap:1rem; }
+  .plan-answer { position:static; }
+  .plan-row-head a { display:block; }
+}
+@media(max-width:630px) {
+  .points-plan .fields, .transfer-fields { grid-template-columns:minmax(0,1fr); }
+  .stop-fields { grid-template-columns:5.2rem minmax(0,1fr); }
+  .stop-fields > :first-child { grid-column:1/-1; }
+  .stop-fields [data-group] { grid-column:2; }
+  .plan-buttons { gap:.6rem; }
+  .plan-buttons .button { flex:1 0 100%; }
+}

@@ -5,11 +5,11 @@ import { annualSection } from './annual.ts'
 const brand = 'Experiences Per Point'
 export const tools = [
   ['compare', 'Compare awards', 'How many more round trips could you take by flying economy?'],
-  ['vacation-yield', 'Vacation yield', 'See how many group round-trip airfares your balance could cover.'],
-  ['opportunity-cost', 'Opportunity cost', 'See what those points could buy elsewhere, including the cost of upgrading.'],
-  ['destination-profile', 'Destination profile', 'Score the things that make a trip worth taking for you.'],
+  ['vacation-yield', 'How many round trips?', 'Find out how many round trips your points cover for everyone.'],
+  ['opportunity-cost', 'What does an upgrade cost?', 'See what those points could buy elsewhere, including the cost of upgrading.'],
+  ['destination-profile', 'Rate a destination', 'Score the things that make a trip worth taking for you.'],
   ['trip-cost', 'Total trip cost', 'Count lodging, food, taxes and everything beyond the airfare.'],
-  ['planner', 'Annual optimizer', 'Find the best combination of trips for your points, cash and time off.']
+  ['planner', 'Year planner', 'Plan trips with one flexible points balance. See what fits after partner transfers and bonuses.']
 ] as const
 
 const arrow = '<span aria-hidden="true">↗</span>'
@@ -68,7 +68,7 @@ const methodology = `
     <tr class="table-accent"><th scope="row">Experience per 10k points</th><td>7</td><td>38</td></tr></tbody></table></div>
 <p>In this separate example, both trips have a $100 award fee and equal whole-trip cash costs, party size and time. A consumes 100,000 miles for 70 utility and earns 10¢ CPP. B gives 95 utility for 25,000 miles at 1.5¢ CPP. For these preferences and costs, choosing B improves utility and frees up points. Maximizing CPP picks A. A single such case disproves CPP as a universal objective.</p>
 <h3>Maximizing CPP trip by trip can lose the year</h3>
-<p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/">Try the Family of four example.</a></p>
+<p>At 360,000 miles, $8,000 and 25 PTO days, five separate 72,000-mile trips at 90 utility each yield 450 utility. A single 360,000-mile trip at 10¢ CPP yields 90. At $3,200 or 10 PTO days, only two of the smaller trips fit. When you genuinely score a premium trip higher and only one trip fits, premium can win. <a href="/planner/?mode=advanced">Try the Family of four example.</a></p>
 <p>CPP still helps you compare paying cash with using miles for the same product. Check the fare you would actually consider, fees, comparable dates, bags and flexibility. Cabin comfort can matter in its own right.</p></section>
 <section id="metrics"><h2>What each metric measures</h2>
 <h3>Who gets to give Iceland a 99?</h3>
@@ -85,7 +85,10 @@ const methodology = `
 <dt>Realized Points Value (RPV)</dt><dd><code>100 × (acceptable cash fare − award fees) / source points used</code> with dollars as inputs. Unknown cash alternatives remain unknown. RPV can be negative. If partner miles or other currencies are also spent, the source ratio is partial. The traditional ratio instead uses partner miles redeemed and the like-for-like sticker price.</dd>
 <dt>Trip cost and travel efficiency</dt><dd>Cash cost sums airfare or award fees, lodging, transport, meals, activities and other cash expenses. Generalized cost adds a user-selected valuation for each named points currency. Travel efficiency is <code>1,000 × DES / generalized dollars</code>. A hard cash budget still applies to actual cash independently of those valuations.</dd>
 </dl></section>
-<section id="optimization"><h2>What the annual optimizer can prove</h2>
+<section id="optimization"><h2>How the year planner picks trips</h2>
+<p>The <a href="/planner/">points planner</a> counts the round-trip fare once for each traveler, or once for the whole group when you enter a group total. Without a transfer, use the cost in your own card points. For a transfer, enter the price in partner points. We use your program’s <a href="/transfer-partners/">listed rate</a> and any bonus you enter. We estimate one transfer per trip in full blocks of the displayed rate, with a 2,000-point minimum for Bilt Blue. Actual transfer steps and minimums may differ. Extra partner points stay with that partner and are left out of later trips.</p>
+<p>If the whole list costs too much, we start with the trips that use the fewest card points. This fits the most trips into one balance. Ties follow your list order. Check availability and your account’s terms before transferring.</p>
+<h3>How the <a href="/planner/?mode=advanced">advanced planner</a> works</h3>
 <p>The solver enumerates feasible combinations of up to 16 dated candidate trips. Each can appear once. Every combination must fit each points balance after its reserve, cash after its reserve, PTO, date overlaps for shared travelers, exclusive groups and your hard preferences. The default objective sums experience scores, optionally blended with cabin comfort. If you add a partner’s rating, the lower rating is used for that trip’s minimum score check and experience contribution. Votes do not change the traveler list or seat requirements. Other objectives count destination days, qualifying trips, or novelty scores. Count mode uses the minimum experience score you set.</p>
 <p>Ties prefer higher total utility, then less cash, less PTO, then lower points use in your listed currency order, then more destination days, more trips and finally stable candidate identifiers. Point balances are never added across currencies. A Pareto alternative has no feasible rival with at least its utility and no more cash, PTO or points from any currency, plus one strict improvement. The planner shows selected alternatives from that frontier.</p>
 <p>Utility is subjective and additive. A repeat cap is available if revisits are less desirable. The model uses complete costs you enter, including separate already-owned partner and hotel point balances. Use the award comparison tool to calculate rounded transfer requirements first. Enter confirmed net source costs and existing miles used as separate costs. The solver does not schedule transfers, pool increments or credit leftover miles for later trips.</p>
@@ -101,7 +104,7 @@ const guide: Record<string, string> = {
   'opportunity-cost': 'If you’re already flying economy, only the extra miles count toward the upgrade. Try this Columbus to Boston example.',
   'destination-profile': 'Iceland could be your 99 and someone else’s 22. Rate the trip you’d actually take, including the season, activities and company.',
   'trip-cost': 'Replace the example amounts with your trip totals. Include award fees with airfare and leave unknown costs blank until you have an estimate. Record points separately by currency.',
-  planner: 'Ten tickets can mean five trips for two. See what happens if you fly first class on the first trip.'
+  planner: 'Enter your balance once. Use the price in card points, or choose a transfer partner and enter their price.'
 }
 
 const examples = {
@@ -131,9 +134,9 @@ const examples = {
     answer: 'A family paying $100 in award fees, $800 for lodging, $200 for transportation, $350 for meals and $150 for activities and extras needs $1,600 in cash. Valuing 72,000 miles at 1¢ each adds $720 to the comparison cost. Your actual cash budget still needs to cover $1,600.'
   },
   planner: {
-    title: 'Annual vacation optimizer for points, cash and PTO',
-    question: 'What changes when my travel budget shrinks?',
-    answer: 'In the Boston example, two economy tickets cost 20,000 miles. With 100,000 miles, you can take five trips. Fly first class once for 60,000 miles and you have enough left for two economy trips. That’s three trips instead of five. Each weekend also needs $800 and one day off.'
+    title: 'Yearly travel points planner and transfer bonus calculator',
+    question: 'How does a transfer bonus help?',
+    answer: 'Say two round-trip tickets cost 10,000 miles each. If your card normally gives you one mile per point, you need 20,000 points. With a 25% bonus you’d use just 16,000. Pick a partner and enter your offer to see your savings.'
   }
 }
 
@@ -142,13 +145,13 @@ export const pages = [
   ...tools.map(([slug, label, description]) => ({
     slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
-    body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Annual vacation optimizer' : 'Travel calculators'}</p>
-      <h1>${slug === 'planner' ? 'Optimize your year.' : slug === 'compare' ? 'Is the upgrade worth it?' : label}</h1><p>${guide[slug]}</p></div></section>
-      <div class="wrap tool-body">${slug === 'vacation-yield' || slug === 'planner' || slug === 'compare' ? '<p class="earn-link"><a class="text-link" href="/#long-game">How many points can I earn every year? <span aria-hidden="true">↗</span></a></p>' : slug === 'trip-cost' ? '<p class="earn-link"><a class="text-link" href="/#hotels">What if I use my flight points for a hotel? <span aria-hidden="true">↗</span></a></p>' : ''}${tool(slug)}
+    body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> ${slug === 'planner' ? 'Year planner' : 'Travel calculators'}</p>
+      <h1>${slug === 'planner' ? 'Which trips can you take?' : slug === 'compare' ? 'Is the upgrade worth it?' : label}</h1><p>${guide[slug]}</p></div></section>
+      <div class="wrap tool-body">${slug === 'vacation-yield' || slug === 'compare' ? '<p class="earn-link"><a class="text-link" href="/#long-game">How many points can I earn every year? <span aria-hidden="true">↗</span></a></p>' : slug === 'trip-cost' ? '<p class="earn-link"><a class="text-link" href="/#hotels">What if I use my flight points for a hotel? <span aria-hidden="true">↗</span></a></p>' : ''}${tool(slug)}
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
-      <div class="end-links"><a class="text-link" href="/methodology/">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
+      <div class="end-links"><a class="text-link" href="/methodology/${slug === 'planner' ? '#optimization' : ''}">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),
-  { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Explore redemption tiers, destination sweet spots and booking tips. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage },
+  { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Explore redemption tiers, destination sweet spots and booking tips. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage() },
   { slug: 'methodology', title: 'Cents per point vs. Experiences Per Point explained', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
 ]
@@ -187,7 +190,7 @@ ${button('/planner/', 'Plan my year')}
 </div></header><main id="main">${page.body}</main>
 <footer class="site-footer"><div class="wrap footer-inner">
 <div>${logo}<p>Stop maximizing cents. Start maximizing memories.</p></div>
-<nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Annual optimizer')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/methodology/', 'Methodology')}</nav>
+<nav aria-label="Footer navigation">${nav('/compare/', 'Compare awards')}${nav('/planner/', 'Year planner')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/methodology/', 'Methodology')}</nav>
 <p class="fine">Free to use · <a href="/methodology/#privacy">Data and privacy</a></p></div></footer>
 ${indexable ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"b6b2c6893e1d4037a85440044cab574c"}'></script>` : ''}
 </body></html>`
