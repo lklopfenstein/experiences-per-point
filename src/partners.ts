@@ -132,13 +132,12 @@ const groups = { flights:'Airlines', hotels:'Hotels', other:'Other' }
 const category = (key: Partner) => key in air ? 'flights' : key in hotels ? 'hotels' : 'other'
 // One partner per row so the downloaded chart and the website share the same rates.
 export function partnerCSV() {
-  const keys = (Object.keys(labels) as Partner[]).filter(key=>programs.some(p=>p.partners.includes(key)))
   const rows = [
     ['Partner','Category', ...programs.map(p=>p.name),'Redemption tier','Sweet spots','Booking tip'],
-    ...keys.map(key=>[labels[key],groups[category(key)],...programs.map(p=>{
+    ...tiers.flatMap(({tier,partners})=>partners.map(key=>[labels[key],groups[category(key)],...programs.map(p=>{
       if (!p.partners.includes(key)) return ''
       return rates(p,key).map(([from,to])=>from+' to '+to).join(' or ') || 'Check rate'
-    }),...redemptions[key]]),
+    }),tier,...redemptions[key]])),
     ['U.S. guide',reviewed,...programs.map(p=>p.note)],
     ['Sources','',...programs.map(p=>p.source)],
     ['How to read','Send to receive. Blank means no direct transfer listed. Confirm in your account.'],
@@ -153,7 +152,7 @@ function partnerRow(p: Program, key: Partner) {
   const aliases = key === 'red' && !p.partners.includes('virgin') ? 'Virgin Atlantic' : key === 'miles' ? 'Miles and More' : ''
   const options = rates(p,key)
   const value = options.length ? `<span>${num(options[0][0])}</span><span class="rate-arrow">to</span><b>${options.map(r=>num(r[1])).join(' or ')}</b>` : 'Check rate'
-  const [,destinations,advice] = redemptions[key]
+  const [destinations,advice] = redemptions[key]
   return `<li id="${p.id}-${key}" data-partner="${key}" data-group="${category(key)}" data-alias="${aliases}">
     <details class="lead"><summary>
       <span><strong>${esc(labels[key])}</strong><span class="places">${key==='shop'?'':'Sweet spots · '}${esc(destinations)}</span></span>
@@ -164,11 +163,10 @@ function partnerRow(p: Program, key: Partner) {
 }
 
 function programBlock(p: Program) {
-  const sections = Object.entries(tiers).map(([tier,label])=>{
-    const entries = p.partners.filter(k=>redemptions[k][0]===tier)
-      .sort((a,b)=>labels[a].localeCompare(labels[b],'en'))
+  const sections = tiers.map(({tier,label,partners})=>{
+    const entries = partners.filter(key=>p.partners.includes(key))
     if (!entries.length) return ''
-    return `<section data-tier="${tier}"><h3>Tier ${tier} · ${label}</h3><ul>${entries.map(k=>partnerRow(p,k)).join('')}</ul></section>`
+    return `<section data-tier="${tier}"><h3>Tier ${tier} · ${label}</h3><ol>${entries.map(k=>partnerRow(p,k)).join('')}</ol></section>`
   }).join('')
   return `<details data-program="${p.id}" ${p.id==='bilt'?'open':''}>
     <summary><span>${p.name}</span><small>${p.partners.length} partner${p.partners.length===1?'':'s'}</small></summary>
@@ -179,7 +177,7 @@ function programBlock(p: Program) {
 export const partnerPage = `<div class="directory">
   <section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span>U.S. transfers · <time datetime="${reviewed}">Dec 16, 2026</time></p>
   <h1>Where can my points go?</h1>
-  <p>See where your points can stretch to more trips. Open any partner for booking tips and transfer rates.</p>
+  <p>Start at the top of each tier. We list the partners we’d check first for more trips on the same points.</p>
   </div></section>
   <div class="wrap partners" data-directory>
     <div class="partner-controls" hidden>
@@ -188,7 +186,7 @@ export const partnerPage = `<div class="directory">
     </div>
     <p class="transfer-tip"><strong>Find the seat or room first.</strong> Transfers usually can’t be reversed.</p>
     <details class="directory-help"><summary>Tiers, rates and resources</summary>
-      <p>We rank partners by how easily U.S. travelers can book more economy trips and affordable stays. Tier A has broad appeal, Tier B shines on specific routes or dates, and Tier C needs a closer look at fees, availability or eligibility. Partners are alphabetical within each tier.</p>
+      <p>We rank partners by how easily U.S. travelers can book more economy trips and affordable stays. Tier A has broad appeal, Tier B shines on specific routes or dates, and Tier C needs a closer look at fees, availability or eligibility. Within each tier we put broad route coverage, repeatable low-mileage fares, low fees and practical hotel stays first. This is our suggested search order across cards. Check your own transfer rate before choosing.</p>
       <p>Sweet spots are ideas to search. Dates, departure city and card terms can change the order. <strong>1,000 to 800</strong> means you send 1,000 points and receive 800. Compare the points you give up plus taxes and fees with the cash price.</p>
       <a href="/transfer-partners.csv" download>Download all rates and sweet spots (CSV)</a>
       <h2>What counts as a transfer?</h2>

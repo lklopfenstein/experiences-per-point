@@ -512,13 +512,14 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
 .partner-list > details > p { margin:.9rem 1.2rem; font-size:.95rem; color:#43534a; }
 .partner-list a, .directory-help p a { font-weight:750; color:#205e50; text-underline-offset:.17rem; }
 .partner-list h3 { background:#e8eee0; padding:.6rem 1.2rem; font:800 .8rem var(--body); letter-spacing:.08em; text-transform:uppercase; margin:0; }
-.partner-list ul { margin:0; padding:0 1.2rem; list-style:none; }
-.partner-list li { border-bottom:1px solid #e2e6da; }
+.partner-list ol { counter-reset:rank; margin:0; padding:0 1.2rem; list-style:none; }
+.partner-list li { counter-increment:rank; border-bottom:1px solid #e2e6da; }
 .partner-list li:last-child { border:0; }
 .partner-list [data-tier="A"] h3 { background:var(--lime); }
 .partner-list [data-tier="C"] h3 { background:#f5eddd; }
 .lead { padding:0; margin:0; background:transparent; border:0; }
-.lead > summary { display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:.25rem 1rem; list-style:none; padding:.9rem 0; }
+.lead > summary { display:grid; grid-template-columns:auto 1fr auto auto; align-items:center; gap:.25rem 1rem; list-style:none; padding:.9rem 0; }
+.lead > summary::before { content:counter(rank); align-self:start; text-align:center; min-width:1.75rem; line-height:1.75rem; border-radius:50%; font-size:.85rem; background:#e8eee0; color:#24483b; }
 .lead > summary::-webkit-details-marker { display:none; }
 .lead > summary::after { content:'+'; color:#205e50; font-size:1.25rem; }
 .lead[open] > summary::after { content:'−'; }
@@ -537,11 +538,11 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .partner-list > details > summary { padding:.9rem; font-size:1rem; }
   .partner-list > details > summary small { font-size:.8rem; }
   .partner-list > details > p { margin:.85rem; }
-  .partner-list ul { padding:0 .85rem; }
+  .partner-list ol { padding:0 .85rem; }
   .partner-list h3 { padding:.5rem .85rem; }
-  .lead > summary { grid-template-columns:1fr auto; }
-  .lead .rate { grid-area:2 / 1; }
-  .lead > summary::after { grid-area:1 / 2; }
+  .lead > summary { grid-template-columns:auto minmax(0,1fr) auto; column-gap:.55rem; }
+  .lead .rate { grid-area:2 / 2 / 3 / -1; }
+  .lead > summary::after { grid-area:1 / 3; }
   .partner-list .rate { font-size:.96rem; }
   .directory .page-heading { padding-block:1rem; }
   .directory .page-heading p:not(.eyebrow) { font-size:.94rem; }
