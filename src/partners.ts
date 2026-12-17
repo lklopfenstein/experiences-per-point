@@ -24,10 +24,10 @@ const hotels = {
   marriott: 'Marriott Bonvoy', prefer: 'Preferred Hotels & Resorts · I Prefer', radisson: 'Radisson Rewards', wyndham: 'Wyndham Rewards'
 }
 const other = { amtrak: 'Amtrak Guest Rewards · Rail', shop: 'Shop Your Way · Retail' }
-const labels = { ...air, ...hotels, ...other }
+export const labels = { ...air, ...hotels, ...other }
 export type Partner = keyof typeof labels
 type Rate = readonly [number, number]
-type Program = {
+export type Program = {
   id: string; name: string; note: string; source: string
   partners: Partner[]; standard?: Rate | null
   exceptions?: Partial<Record<Partner, Rate | null>>
@@ -174,7 +174,7 @@ function programBlock(p: Program) {
   </details>`
 }
 
-export const partnerPage = `<div class="directory">
+export const partnerPage = () => `<div class="directory">
   <section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span>U.S. transfers · <time datetime="${reviewed}">Dec 16, 2026</time></p>
   <h1>Where can my points go?</h1>
   <p>Start at the top of each tier. We list the partners we’d check first for more trips on the same points.</p>

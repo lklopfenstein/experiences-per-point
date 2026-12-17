@@ -321,12 +321,11 @@ export function yieldTool(root: HTMLElement) {
       return
     }
     const result = vacationYield(balance, reserve, award.result.source)!
-    outputs(root).innerHTML = notice(`You can cover ${num(result.whole, 0)} round-trip ${result.whole === 1 ? 'airfare' : 'airfares'} for your whole group.`)
-      + tileGroup(metric('Full round trips', num(result.whole, 0))
-      + metric('Points for one round trip', num(award.result.source, 0), award.currency)
-      + metric('Points left', num(result.left, 0), `includes ${num(reserve, 0)} in reserve`)
-      + metric('Round trips per 100,000 points', num(result.per100k)))
-      + awardSummary(award) + notice('This assumes you can find the same fare again. Check seat availability, hotel costs, fees and days off before booking.')
+    outputs(root).innerHTML = notice(`You can cover ${num(result.whole)} round-trip ${result.whole === 1 ? 'booking' : 'bookings'} for your whole group.`)
+      + tileGroup(metric('One trip for everyone', num(award.result.source), award.currency)
+      + metric('Points left', num(result.left), reserve ? `includes ${num(reserve)} in reserve` : ''))
+      + details('How we counted', awardSummary(award) + `<p>At this price, 100,000 points cover ${num(Math.floor(result.per100k))} full trips. Check that enough seats are available each time.</p>`)
+      + '<a class="text-link" href="/planner/">Plan different trips with your card’s transfer rates ↗</a>'
   })
 }
 
@@ -359,7 +358,7 @@ export function opportunity(root: HTMLElement) {
     const amount = num(Math.abs(extra.difference), 0)
     outputs(root).innerHTML = tileGroup(metric(more ? 'Extra miles for first class' : 'Miles saved in first class', amount, currency)
       + metric('Other tickets that covers', num(extra.whole, 0), `${num(extra.left,0)} miles left over`))
-      + notice(`${num(premium)} − ${num(base)} = ${num(extra.difference)} miles. ${amount} miles can cover ${num(extra.whole)} other ${scope} ${extra.whole === 1 ? 'booking' : 'bookings'} for ${party} at ${num(alternative)} miles each. Each trip still needs cash, time and available seats.`)
+      + notice(`${amount} miles can cover ${num(extra.whole)} other ${scope} ${extra.whole === 1 ? 'booking' : 'bookings'} for ${party} at ${num(alternative)} miles each. Each trip still needs cash, time and available seats.`)
       + details('See fractional ticket values', tileGroup(metric('Full first class cost', num(total.ratio, 4), 'other tickets')
       + metric('Difference from economy', num(extra.ratio, 4), 'other tickets')))
   })
@@ -425,7 +424,7 @@ function weightedProfile(root: HTMLElement) {
     outputs(root).innerHTML = tileGroup(metric('Experience score', num(value, 1), '/ 100')
       + metric('Total weight', num(weights.reduce((sum, n) => sum + n, 0), 1) + '%'))
       + (value === null ? notice('Weights must total 100%. Enter every rating from 0 to 10.')
-        : notice('Use this personal score in your award comparison or annual plan. Rate cabin comfort separately.'))
+        : notice('Use this rating in your award comparison or advanced plan. Rate cabin comfort separately.'))
   }
   bindLive(root, render)
 }
@@ -435,7 +434,7 @@ export function tripCost(root: HTMLElement) {
     ['misc', 'Other trip costs ($)', 700], ['ground', 'Ground transport and parking ($)', 0],
     ['meals', 'Dining ($)', 0], ['activities', 'Activities ($)', 0]] as const
   root.innerHTML = `<div class="calculator-layout">
-  <form class="panel" aria-label="Trip cost inputs"><h2>Whole-party cash</h2><div class="fields">
+  <form class="panel" aria-label="Trip cost inputs"><h2>Costs for everyone</h2><div class="fields">
   ${categories.slice(0,3).map(([name, title, value]) => numberField(name, title, value, dollar)).join('')}
   </div><details><summary data-extras>Add separate expenses</summary>
   <p class="fine">Only add costs you left out of the total above.</p><div class="fields">
