@@ -1,7 +1,6 @@
-import { num } from './ui.ts'
+import { awardHero, fareExamples, fares } from './awardFares.ts'
 import { partnerPage } from './partners.ts'
 import { annualSection } from './annual.ts'
-import { boston, bostonMath, cabinBoard } from './cabins.ts'
 const brand = 'Experiences Per Point'
 export const tools = [
   ['compare', 'Compare awards', 'How many more round trips could you take by flying economy?'],
@@ -16,45 +15,7 @@ const arrow = '<span aria-hidden="true">↗</span>'
 const button = (href: string, label: string, secondary = false) => `<a class="button${secondary ? ' secondary' : ''}" href="${href}">${label} ${arrow}</a>`
 const tool = (route: string) => `<div id="tool" data-tool="${route}"><noscript><p class="note">Enable JavaScript to use this calculator. The examples and methodology are available below.</p></noscript></div>`
 
-// Keep these dated one-way prices separate from the illustrative round-trip calculator.
-const fares = [
-  { route: 'Columbus → Boston', flight: 'AA4642', program: 'AAdvantage', economy: 7500, business: 15000 },
-  { route: 'Seattle → San Francisco', flight: 'AS619', program: 'Atmos Rewards', economy: 6500, business: 20000 },
-  { route: 'New York JFK → London Heathrow', flight: 'AA142', program: 'AAdvantage', economy: 30000, business: 77000 }
-]
-const fareExamples = `<details class="fare-examples">
-  <summary>See three flights from Seats.aero</summary>
-  <p>How many miles could you keep for your next trip? We compared cabins on the same nonstop flight using the same rewards program.</p>
-  <p>One way per person on <time datetime="2027-01-12">January 12, 2027</time>. Both cabins added $5.60 in taxes per ticket.</p>
-  <ul>${fares.map(({route, flight, program, economy, business}) => `<li>
-    <strong>${route}</strong> <small>${flight} · ${program}</small>
-    <dl>
-      <div><dt>Economy</dt><dd>${num(economy)}</dd></div>
-      <div><dt>Business</dt><dd>${num(business)}</dd></div>
-      <div><dt>Miles saved</dt><dd>${num(business - economy)}</dd></div>
-    </dl>
-  </li>`).join('')}</ul>
-  <p>On the Seattle flight, the 13,500 miles you’d keep could cover two more one-way tickets at 6,500 miles each, with 500 miles left. You’d still need seats at that price and cash for taxes.</p>
-  <p class="fine">We checked <a href="https://seats.aero/">Seats.aero</a> on <time datetime="2026-12-17">December 17, 2026</time>. We use its business class label for the higher cabin. U.S. airlines may call it first class. Prices and availability change. Check your dates with the airline.</p>
-</details>`
-
-const home = `
-<section class="harbor">
-  <div class="wrap harbor-inner">
-    <div class="route-intro">
-      <p class="route-name"><small>Sample fares</small> Columbus <b>CMH</b> <span role="img" aria-label="round trip">⇄</span> Boston <b>BOS</b></p>
-      <h1>A better seat<br>or <em>two more trips?</em></h1>
-      <p>Economy usually costs fewer miles than business or first class. In this example, <strong>30,000 miles</strong> can cover three round trips in economy or one in first class.</p>
-    </div>
-    <img src="/assets/boston.svg" alt="" width="850" height="520" fetchpriority="high">
-  </div>
-</section>
-<section class="wrap flight-demo" id="proof" data-cabin-demo aria-label="Boston round-trip example">
-  <div class="flight-paper">
-    <div class="fare-board">${cabinBoard(boston,true)}</div>
-  </div>
-  <div class="flight-actions"><div>${fareExamples}${bostonMath}</div>${button('/compare/', 'Try my own miles')}</div>
-</section>
+const home = awardHero(fares, `<div class="flight-actions">${fareExamples}${button('/compare/', 'Try my own miles')}</div>`) + `
 ${annualSection}
 <section class="wrap simple-tools" id="tools">
   <h2>What are you planning?</h2>
@@ -84,7 +45,7 @@ const methodology = `
 <nav class="article-nav" aria-label="On this page"><a href="#proofs">The proofs</a><a href="#metrics">The metrics</a><a href="#optimization">Exact planning</a><a href="#privacy">Data and privacy</a></nav>
 <section id="proofs"><h2>When the price ratio picks the worse trip</h2>
 <h3>A seat upgrade has a price in vacations</h3>
-<p>On the <a href="/">Columbus to Boston example</a>, 30,000 miles buy one first-class round trip or three economy round trips. Both cabins have an $11.20 fee. The $611.20 first-class fare gives 2¢ per mile. The $111.20 economy fare gives 1¢. The upgrade alone costs 20,000 miles, enough for two additional economy round trips.</p>
+<p>On the <a href="/compare/">sample Columbus to Boston round trip</a>, 30,000 miles buy one first-class round trip or three economy round trips. Both cabins have an $11.20 fee. The $611.20 first-class fare gives 2¢ per mile. The $111.20 economy fare gives 1¢. The upgrade alone costs 20,000 miles, enough for two additional economy round trips.</p>
 <p>For each cabin, take the smallest of three counts. How many whole round trips can your miles buy? How many weekends are free? How many trips can you pay for after including fees, hotels, food and other costs? With $400 per trip and $1,200 available, three fit if you have the time. With just one weekend either cabin works.</p>
 <p>These are illustrative prices for the same traveler on the same route with repeat availability. Counting trips assumes you want each trip. A better seat can be worth it to you, especially when comfort or accessibility makes travel possible.</p>
 <h3 id="annual-earnings">Can you repeat the trip next year?</h3>
@@ -175,7 +136,7 @@ const examples = {
 }
 
 export const pages = [
-  { slug: '', title: 'First class or more vacations? Compare your miles', description: 'Compare economy with business or first class. See a Boston round-trip example, three one-way award fares and how many trips your miles could cover.', body: home },
+  { slug: '', title: 'A better seat or more flights? Compare your miles', description: 'Compare economy with business or first class. See which Seats.aero example gives you the most economy tickets for the miles and try your own fares.', body: home },
   ...tools.map(([slug, label, description]) => ({
     slug, title: examples[slug].title,
     description: description + ' Free travel rewards tools from Experiences Per Point.',
@@ -213,7 +174,7 @@ export function pageHtml(page: typeof pages[number], site: string, assets: { js:
 <meta name="theme-color" content="#18221e">${indexable ? `<link rel="canonical" href="${escape(url)}"><meta property="og:url" content="${escape(url)}">` : '<meta name="robots" content="noindex,follow">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}">
 <meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(page.description)}">
-<meta property="og:image" content="${escape(site)}/assets/social.jpg"><meta property="og:image:alt" content="First class or three economy trips from Columbus to Boston">
+<meta property="og:image" content="${escape(site)}/assets/flight-card.jpg"><meta property="og:image:alt" content="Experiences Per Point · A better seat or more flights?">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 ${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>` : ''}
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">

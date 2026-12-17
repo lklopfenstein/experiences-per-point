@@ -58,7 +58,9 @@ The hotel example compares whole flight tickets before and after using flexible 
 
 ## Personal ratings and quick comparisons
 
-The homepage compares Columbus (CMH) to Boston (BOS) round trips on the same flights. For one traveler, the sample first-class quote is 30,000 miles or $611.20. Economy is 10,000 miles or $111.20. Each award has an $11.20 fee. That yields 2¢ versus 1¢ per mile, but the same 30,000 miles cover one versus three round trips. Repeat availability, destinations you want to revisit, enough time and $400 per trip including the fee are assumptions, not live inventory or fare estimates.
+The homepage selects the largest higher-cabin to economy mileage ratio from the one-way Seats.aero observations in src/awardFares.ts. This maximizes whole economy tickets, then the fractional remainder. Each pair must share a flight, departure date and program. Record the check date, cabin names and taxes per passenger in USD cents. The headline and comparison list share this data. Ticket counts assume seats at those rates.
+
+The separate round-trip calculator uses illustrative Columbus (CMH) to Boston (BOS) prices. For one traveler, the sample first-class quote is 30,000 miles or $611.20. Economy is 10,000 miles or $111.20. Each award has an $11.20 fee. That yields 2¢ versus 1¢ per mile, but the same 30,000 miles cover one versus three round trips. Repeat availability, destinations you want to revisit, enough time and $400 per trip including the fee are assumptions, not live inventory or fare estimates.
 
 The same-route calculator takes three mileage inputs. Only full trips count. Cash and weekend limits are optional. Quoted fares affect cents per mile only. Both cabins assume identical out-of-pocket costs. Use the detailed comparison if fees differ, and the annual planner for dated trips or mixed cabins.
 

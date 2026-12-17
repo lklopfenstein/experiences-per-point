@@ -274,11 +274,10 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
 .harbor-inner { position: relative; display: flex; align-items: center; padding-block: clamp(2.6rem,4.6vw,4rem) clamp(5rem,8vw,7rem); }
 .harbor-inner img { position: absolute; width: 54%; height: auto; right: -3%; bottom: 1.8rem; }
 .route-intro { position: relative; z-index: 1; width: 55%; }
-.route-name { font-size: clamp(.84rem,1.22vw,1rem); font-weight: 750; display:flex; align-items:center; gap:.45rem; margin-bottom:1.1rem; }
+.route-name { font-size: clamp(.84rem,1.22vw,1rem); font-weight: 750; display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-bottom:1.1rem; }
 .route-name small { font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--green); border-right:1px solid #9cae96; padding-right:.75rem; margin-right:.25rem; }
-.route-name b { font-size:.72em; background: #e4ebdb; padding:.11rem .32rem; border-radius:4px; color:#365541; letter-spacing:.07em; }
-.route-name span { color:#2d7568; font-size:1.4em; line-height:1; margin-inline:.3rem; }
-.harbor h1 { font-size:clamp(2.75rem,5.53vw,4.75rem); line-height:1.04; letter-spacing:-.066em; color:#142f29; margin-bottom:1.13rem; text-wrap:initial; }
+.fare-source { margin:.8rem 0 0; color:var(--muted); font-size:.9rem; }
+.harbor h1 { font-size:clamp(2.4rem,5.05vw,4.25rem); line-height:1.04; letter-spacing:-.066em; color:#142f29; margin-bottom:1.13rem; text-wrap:initial; }
 .harbor h1 em { color:#117367; }
 .route-intro > p:last-child { max-width: 27em; font-size:clamp(1rem,1.52vw,1.23rem); line-height:1.48; color:#364941; margin:0; }
 .flight-demo { position:relative; margin-top:-3.4rem; }
@@ -352,7 +351,7 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .route-intro { width:100%; }
   .route-intro > p:last-child { max-width:30em; font-size:1rem; }
   .route-name { margin-bottom:.75rem; gap:.32rem; }
-  .harbor h1 { font-size:clamp(2.2rem,10.45vw,3.65rem); margin-bottom:.8rem; }
+  .harbor h1 { font-size:clamp(2.1rem,9.55vw,3.6rem); margin-bottom:.8rem; }
   .harbor-inner img { position:relative; width:78%; max-width:345px; margin:-.3rem auto -1.1rem; right:auto; bottom:auto; }
   .flight-paper { border-radius:13px; }
   .fare-board { --gutter:1rem; }
@@ -378,7 +377,7 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .article .table-panel :is(td,th) { padding:.55rem .3rem; font-size:.82rem; }
 }
 @media(max-width:370px) {
-  .harbor h1 { font-size:10.4vw; }
+  .harbor h1 { font-size:9.5vw; }
   .fare-board { --gutter:.72rem; }
   .flight-table thead th { font-size:.58rem; }
   .flight-table tbody :is(th,td) { font-size:.86rem; }
@@ -390,7 +389,7 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .harbor-inner img { right:-3%; width:51%; bottom:3rem; }
 }
 @media(max-width:420px) {
-  .route-name b { display:none; }
+  .route-name small { width:100%; border:0; }
   .fare-examples dl div { padding-inline:.25rem; }
 }
 @media(max-width:390px) {

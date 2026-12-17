@@ -1,3 +1,5 @@
+import { fares, featuredFare } from '../src/awardFares.ts'
+import { money, num } from '../src/ui.ts'
 import { expect, test } from '@playwright/test'
 import { createRequire } from 'node:module'
 
@@ -189,7 +191,7 @@ for (const route of routes) {
     const liveUrl = process.env.EXPECTED_SITE_URL
     if (liveUrl) {
       expect(markup).toContain(`rel="canonical" href="${liveUrl}${route}"`)
-      expect(markup).toContain(`property="og:image" content="${liveUrl}/assets/social.jpg"`)
+      expect(markup).toContain(`property="og:image" content="${liveUrl}/assets/flight-card.jpg"`)
       expect(markup).not.toContain('noindex')
       expect(markup).not.toContain('localhost')
       expect(markup.match(/data-cf-beacon=/g)).toHaveLength(1)
@@ -255,7 +257,7 @@ test('public SEO files and static pages work without JavaScript', async ({ brows
   try {
     const page = await context.newPage()
     await page.goto('/')
-    await expect(page.getByRole('table')).toContainText('3 trips')
+    await expect(page.getByRole('table')).toContainText(featuredFare(fares).fare.flight)
     await page.getByText('Why can cents per point be misleading?').click()
     await expect(page.getByRole('heading', { name: 'Same seat. Different score.' })).toBeVisible()
     await page.getByRole('link', { name: 'Show me the math' }).click()
@@ -326,26 +328,29 @@ test('annual plan updates live and preserves individual travel ratings', async (
   await expect(page.locator('[name=t1score]')).toHaveValue('99')
 })
 
-test('Boston demonstrates the price of an upgrade without asking for a score', async ({page}) => {
+test('homepage leads with the strongest one-way example and shows total taxes', async ({page}) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', {level:1})).toContainText('two more trips?')
-  const first = page.getByRole('row', {name:/First class/})
-  const economy = page.getByRole('row', {name:/Economy/})
-  await expect(first).toContainText('30,000 miles')
-  await expect(first).toContainText('2¢ per mile')
-  await expect(first).toContainText('1 trip')
-  await expect(economy).toContainText('10,000 miles')
-  await expect(economy).toContainText('1¢ per mile')
-  await expect(economy).toContainText('3 trips')
-  await expect(page.locator('[data-weekends]')).toHaveCount(0)
-  await expect(page.locator('.route-name')).toContainText('Sample fares')
-  await expect(page.locator('.route-intro')).toContainText('Economy usually costs fewer miles than business or first class')
-  await expect(page.locator('.route-intro')).toContainText('In this example, 30,000 miles')
-  await expect(page.locator('.takeaway')).toContainText('20,000 extra miles')
-  await page.getByText('Where do 2¢ and 1¢ come from?').click()
-  await expect(page.locator('.fare-math')).toContainText('$611.20')
+  const {fare, count, left, saved} = featuredFare(fares)
+  const demo = page.locator('[data-cabin-demo]')
+  await expect(page.locator('.route-name')).toContainText(fare.route)
+  await expect(page.locator('.route-name')).toContainText('Seats.aero example')
+  await expect(page.locator('.route-intro')).toContainText(num(Math.max(fare.economy, fare.upgrade)) + ' miles')
+  const premium = demo.getByRole('row', {name: new RegExp(fare.cabin)})
+  const economy = demo.getByRole('row', {name:/Economy/})
+  await expect(premium).toContainText(num(fare.upgrade) + ' miles')
+  await expect(economy).toContainText(num(fare.economy) + ' miles')
+  await expect(economy).toContainText(money(Math.max(1,count) * fare.economyTax))
+  await expect(economy).toContainText(Math.max(1,count) + ' ticket')
+  await expect(demo.locator('.fare-source')).toContainText(fare.flight)
+  await expect(demo.locator('.fare-source time').first()).toHaveAttribute('datetime',fare.departure)
+  await expect(demo.locator('.fare-source time').last()).toHaveAttribute('datetime',fare.checked)
+  if (saved > 0) await expect(demo.locator('.takeaway')).toContainText(num(saved) + ' miles')
+  if (count > 1 && left) await expect(demo.locator('.takeaway')).toContainText(num(left) + ' miles left')
+  await expect(demo.locator('.flight-table')).not.toContainText('Round trip')
   await page.getByRole('link',{name:'Try my own miles'}).click()
   await expect(page.locator('input:visible')).toHaveCount(3)
+  await page.getByText('Boston example · What does a mile buy?').click()
+  await expect(page.locator('.fare-math')).toContainText('$611.20')
 })
 
 test('dated award examples show the miles kept on each one-way flight without extra fields', async ({browser}) => {
@@ -356,11 +361,16 @@ test('dated award examples show the miles kept on each one-way flight without ex
     await expect(examples.locator('ul')).toBeHidden()
     await examples.locator('summary').press('Enter')
     await expect(examples.locator('ul')).toBeVisible()
-    await expect(examples.locator('time')).toHaveText(['January 12, 2027','December 17, 2026'])
-    await expect(examples).toContainText('One way per person')
-    await expect(examples).toContainText('$5.60')
-    await expect(examples.locator('li small')).toHaveText(['AA4642 · AAdvantage','AS619 · Atmos Rewards','AA142 · AAdvantage'])
-    await expect(examples.locator('dd')).toHaveText(['7,500','15,000','7,500','6,500','20,000','13,500','30,000','77,000','47,000'])
+    await expect(examples.locator('li')).toHaveCount(fares.length)
+    for (const [i, fare] of fares.entries()) {
+      const row = examples.locator('li').nth(i)
+      await expect(row).toContainText(fare.flight + ' · ' + fare.program)
+      await expect(row.locator('time').first()).toHaveAttribute('datetime',fare.departure)
+      await expect(row.locator('time').last()).toHaveAttribute('datetime',fare.checked)
+      await expect(row).toContainText(money(fare.economyTax))
+      await expect(row).toContainText(money(fare.upgradeTax))
+      await expect(row.locator('dd')).toHaveText([num(fare.economy),num(fare.upgrade),num(Math.abs(fare.upgrade-fare.economy))])
+    }
     await expect(examples.locator('input,select')).toHaveCount(0)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
   } finally {
