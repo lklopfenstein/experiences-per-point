@@ -154,7 +154,7 @@ function partnerRow(p: Program, key: Partner) {
   const options = rates(p,key)
   const value = options.length ? `<span>${num(options[0][0])}</span><span class="rate-arrow">to</span><b>${options.map(r=>num(r[1])).join(' or ')}</b>` : 'Check rate'
   const [,destinations,advice] = redemptions[key]
-  return `<li data-partner="${key}" data-group="${category(key)}" data-alias="${aliases}">
+  return `<li id="${p.id}-${key}" data-partner="${key}" data-group="${category(key)}" data-alias="${aliases}">
     <details class="lead"><summary>
       <span><strong>${esc(labels[key])}</strong><span class="places">${key==='shop'?'':'Sweet spots · '}${esc(destinations)}</span></span>
       <span class="rate">${value}</span>

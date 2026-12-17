@@ -46,6 +46,7 @@ export function setupDirectory(root: HTMLElement) {
     }
   }
   issuer.addEventListener('change',()=>{
+    url.hash = ''
     params.delete('kind')
     params.delete('search')
     params.set('issuer',issuer.value)
@@ -62,7 +63,7 @@ export function setupDirectory(root: HTMLElement) {
         if (other===row) continue
         const program = other.closest('[data-program]')!
         const link = document.createElement('a')
-        link.href = '?issuer=' + program.getAttribute('data-program')
+        link.href = '?issuer=' + program.getAttribute('data-program') + '#' + other.id
         link.textContent = program.querySelector('summary span')!.textContent
         const line = document.createElement('div')
         line.append(link,other.querySelector('.rate')!.cloneNode(true))
@@ -76,4 +77,11 @@ export function setupDirectory(root: HTMLElement) {
     })
   }
   update()
+  // Keep the same redemption in view when comparing another card's rules.
+  const target = document.getElementById(url.hash.slice(1))
+  if (target?.matches('[data-partner]') && root.contains(target) && !target.closest('[hidden]')) {
+    target.closest('details')!.open = true
+    target.querySelector('details')!.open = true
+    target.scrollIntoView({block:'center'})
+  }
 }

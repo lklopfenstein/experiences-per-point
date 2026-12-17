@@ -95,8 +95,10 @@ function readAward(root: ParentNode, prefix: string, party: number | null) {
     ? `${fare} · ${party ?? '—'} traveler${party === 1 ? '' : 's'} · ${reserve ? num(reserve) + ' reserved' : 'Options'}`
     : `${fare} · Options`
   const rule = (name: string) => num(numeric(root, prefix + name))
-  root.querySelector(`[data-rules="${prefix}"]`)!.textContent =
-    `Transfer rules · ${rule('sourceUnits')}:${rule('partnerUnits')} · Steps of ${rule('increment')}`
+  const rules = ['Transfer rules', `${rule('sourceUnits')}:${rule('partnerUnits')}`, `Steps of ${rule('increment')}`]
+  if (numeric(root, prefix + 'minimum') !== 0) rules.push(`Min ${rule('minimum')}`)
+  if (raw(root, prefix + 'cap')) rules.push(`Max ${rule('cap')}`)
+  root.querySelector(`[data-rules="${prefix}"]`)!.textContent = rules.join(' · ')
   const outbound = numeric(root, prefix + 'out')
   const award = outbound === null || party === null ? null : awardTotal(outbound, numeric(root, prefix + 'back'), party, scope)
   const partner = raw(root, prefix + 'partner')
