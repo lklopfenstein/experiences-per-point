@@ -59,7 +59,7 @@ const ideas: Record<string,[string,string]> = {
   SJD:['Baja California Sur','Kayak past the rock formations at Land’s End in the calm morning water, then snorkel at Chileno Bay.']
 }
 
-export function findTrips(cardName: string, origin: string, target = '', percent = 0) {
+export function eligibleFares(cardName: string, origin: string, target = '', percent = 0) {
   const card = cards.find(([name]) => name === cardName)
   const program = programs.find(p => p.id === card?.[1])
   if (!card || !program || !Number.isInteger(percent) || percent < 0 || percent > 200) return []
@@ -80,23 +80,31 @@ const date = (iso:string) => new Date(iso).toLocaleDateString('en-US',{month:'sh
 const leg = (from:string,to:string,[when,flights,points,tax,seats,age]:Leg) =>
   `<li><strong>${from} → ${to} · ${date(when)}</strong><br>${flights.replaceAll(',', ' + ')} · ${num(points)} miles + ${money(tax)}<br>${seats ? seats+' seats shown' : 'Seat count unknown'} · cached within ${age} day${age===1?'':'s'} of lookup</li>`
 
-type Trip = ReturnType<typeof findTrips>[number]
+type Trip = ReturnType<typeof eligibleFares>[number]
 
-// Highlight a seasonal experience before the price-sorted list. Prefer the
-// selected promotion only where it actually reduces the rounded transfer.
-export function highlight(trips: Trip[]) {
-  const savings = trips.filter(t=>t.single.saved>0)
-  const options = savings.length ? savings : trips
+export function findTrips(card: string, origin: string, target = '', percent = 0) {
+  // Fares already include the bonus and are sorted by points, then fees.
+  // Group by the displayed destination so airports serving one city share a card.
+  const seen = new Set<string>()
+  return eligibleFares(card, origin, target, percent).filter(({idea:[destination]}) => {
+    if (seen.has(destination)) return false
+    seen.add(destination)
+    return true
+  })
+}
+
+// The separate driving suggestions feature one destination per nearby airport.
+function nearbyPick(options: Trip[]) {
   const standout = ['KEF','DUB','SJU','LIR','OGG','LIH','STT','SJO','YVR','MAD']
   const outdoors = ['MIA','PHX','SEA','SLC','FLL','DEN','AUA','CUN','LAS']
   return options.find(t=>standout.includes(t.to)) ?? options.find(t=>outdoors.includes(t.to)) ?? options[0]
 }
 
-function ticket({from,to,idea,partner,out,back,single,four,fees,bonus}:Trip, featured=false) {
+function ticket({from,to,idea,partner,out,back,single,four,fees,bonus}:Trip) {
   const [name,url] = partners[partner]!
-  return `<article class="escape${featured ? ' featured-escape' : ''}">
+  return `<article class="escape">
     <div class="escape-route"><span>${from} ⇄ ${to}</span> ${out[1].includes(',') || back[1].includes(',') ? 'With connections' : 'Nonstop both ways'}</div>
-    <h3>${idea[0]}${featured ? ' <small>Our pick</small>' : ''}</h3><b>${date(out[0])} – ${date(back[0])}</b>
+    <h3>${idea[0]}</h3><b>${date(out[0])} – ${date(back[0])}</b>
     <p>${idea[1]}</p>
     <div class="escape-price"><strong>${num(single.cost)} card points</strong> + ${money(fees)}<br>Round trip for one · ${name}
       ${bonus ? `<br><b>${bonus}% bonus · save ${num(single.saved)} card points</b>` : ''}</div>
@@ -109,18 +117,16 @@ function ticket({from,to,idea,partner,out,back,single,four,fees,bonus}:Trip, fea
 }
 
 const regions = [['CMH','CLE','CVG','PIT','DTW'],['JFK','EWR','PHL','IAD','BOS'],['SFO','SAN','LAX'],['SEA','PDX']]
-export function results(card:string, origin:string, target = '', percent = 0) {
-  const trips = findTrips(card,origin,target,percent)
-  const top = highlight(trips)
+export function results(card:string, origin:string, trips = findTrips(card,origin)) {
   const region = regions.find(group=>group.includes(origin)) ?? []
   const gateways = region.filter(code=>code!==origin).flatMap(code=>{
     const alternatives = findTrips(card,code)
-    const pick = highlight(alternatives)
+    const pick = nearbyPick(alternatives)
     return pick ? [`<button type="button" class="secondary button" data-from="${code}">${code} → ${pick.idea[0]} · ${num(pick.single.cost)} pts + ${money(pick.fees)}</button>`] : []
   })
   return `<h2 tabindex="-1">${trips.length ? 'Trips from' : 'No matching fares from'} ${airports[origin]}</h2>
-    ${trips.length ? '<p>Our pick first, then the lowest points prices. Round trips for one, with taxes and fees in USD.</p>' : '<p>Try a different airport or card. This sample only covers routes where we found both flights and a known transfer rate.</p>'}
-    <div class="escape-grid">${top ? ticket(top,true) : ''}${trips.filter(t=>t!==top).map(t=>ticket(t)).join('')}</div>
+    ${trips.length ? '<p>One round trip per destination, fewest card points first. Prices are for one person, with taxes and fees in USD.</p>' : '<p>Try a different airport or card. This sample only covers routes where we found both flights and a known transfer rate.</p>'}
+    <div class="escape-grid">${trips.map(ticket).join('')}</div>
     ${gateways.length ? `<section class="other-airports"><h2>Worth the drive?</h2><p>Compare regular rates from another airport. Add the drive, parking and any overnight stay to the round-trip price.</p>${gateways.join('')}</section>` : ''}`
 }
 

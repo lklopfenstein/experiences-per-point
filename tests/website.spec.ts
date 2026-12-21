@@ -682,7 +682,19 @@ test('find a round trip, model one partner bonus and change airport or card on m
   await expect(page.getByLabel('My card')).toHaveValue('Bilt Palladium')
   await expect(page.getByLabel('Flying from')).toHaveValue('CMH')
   await expect(page.getByText('Trips from Columbus, OH')).toBeVisible()
-  await expect(page.locator('.featured-escape')).toContainText('Everglades')
+  await expect(page.locator('.escape-status')).toContainText('8 destinations')
+  await expect(page.locator('.escape h3')).toHaveText([
+    'Boston','Washington, DC','New York City','Miami & the Everglades',
+    'Phoenix & Sedona','Colorado Rockies','Utah’s Wasatch Range','Yucatán, Mexico'
+  ])
+  const nyc = page.locator('.escape').filter({hasText:'New York City'})
+  await expect(nyc).toContainText('Flying Blue')
+  await page.getByText('Try a transfer bonus').press('Enter')
+  await page.getByRole('combobox',{name:'Transfer partner',exact:true}).selectOption('virgin')
+  await page.getByLabel('Bonus (%)').fill('25')
+  await expect(nyc).toContainText('12,000 card points')
+  await expect(nyc).toContainText('Virgin Atlantic')
+  await page.getByText('Try a transfer bonus').press('Enter')
   await page.locator('[data-from=PIT]').click()
   await expect(page.getByLabel('Flying from')).toHaveValue('PIT')
   const iceland = page.locator('.escape').filter({hasText:'Iceland'})

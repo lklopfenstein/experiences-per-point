@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { airports, cards, findTrips, partners } from '../src/destinations.ts'
+import { airports, cards, eligibleFares, findTrips, partners } from '../src/destinations.ts'
 import { escapes, retrieved } from '../src/escapeFares.ts'
 
 test('each paired fare has an eligible card, two dated legs, fees and a destination idea', () => {
@@ -11,7 +11,7 @@ test('each paired fare has an eligible card, two dated legs, fees and a destinat
       assert.ok(Number.isFinite(Date.parse(when)) && flights && points > 0 && fees >= 0 && age <= 14)
       assert.ok(seats === null || seats > 0)
     }
-    assert.ok(cards.some(([card])=>findTrips(card,from).some(t=>t.out===out && t.idea && t.fees===out[3]+back[3])))
+    assert.ok(cards.some(([card])=>eligibleFares(card,from).some(t=>t.out===out && t.idea && t.fees===out[3]+back[3])))
   }
   for (const origin of Object.keys(airports)) assert.ok(findTrips('Bilt Palladium',origin).length)
 })
@@ -34,4 +34,18 @@ test('one transfer covers the return and the entire party, respecting the card a
   assert.equal(findTrips('Citi Strata Premier','CMH').find(t=>t.partner==='american')?.four,null)
   assert.deepEqual(findTrips('Bilt Palladium','CMH','blue',-20),[])
   assert.deepEqual(findTrips('unknown','PIT'),[])
+})
+
+test('keep the cheapest transfer to each destination after bonuses, with fees breaking ties', () => {
+  const trips = findTrips('Bilt Palladium','CMH')
+  assert.deepEqual(trips.map(t=>[t.to,t.single.cost]), [
+    ['BOS',9000],['DCA',9000],['LGA',13000],['MIA',15000],
+    ['PHX',25000],['DEN',30000],['SLC',34000],['CUN',35000]
+  ])
+  assert.equal(trips.find(t=>t.to==='LGA')?.partner,'blue')
+  // Both transfers round to 13,000 points at 20%. Virgin costs less in fees.
+  const tie = findTrips('Bilt Palladium','CMH','virgin',20).filter(t=>t.to==='LGA')
+  assert.deepEqual(tie.map(t=>[t.partner,t.single.cost,t.fees]),[['virgin',13000,1120]])
+  const first = findTrips('Bilt Palladium','CMH','virgin',100)[0]
+  assert.deepEqual([first.to,first.single.cost],['LGA',8000])
 })

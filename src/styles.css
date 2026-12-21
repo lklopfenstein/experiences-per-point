@@ -688,6 +688,3 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .escape-fields select { width:100%; min-width:0; }
   .other-airports .button { width:100%; margin-right:0; }
 }
-.featured-escape .escape-route { background:var(--lime); color:#14312b; }
-.featured-escape .escape-route span { color:#14312b; }
-.featured-escape h3 small { font:800 .75rem var(--body); color:#205e50; display:inline-block; text-transform:uppercase; letter-spacing:.04em; }
