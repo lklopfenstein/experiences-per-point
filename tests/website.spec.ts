@@ -418,7 +418,7 @@ test('annual earnings can use one or two cards, with or without a transfer promo
   await expect(section.locator('input:visible')).toHaveCount(1)
   await expect(output).toContainText('100,000 points a year')
   await expect(output).toContainText('50 round trips in five years')
-  await expect(section.locator('.card-picks li')).toHaveText(['Bilt','Chase','American Express'])
+  await expect(section.locator('.card-picks li')).toHaveText(['Bilt','Chase','Citi'])
   await expect(section.locator('.fare-count').first().locator('.stub')).toHaveCount(10)
   await expect(section.locator('.fare-count').last().locator('.stub')).toHaveCount(12)
   await expect(section.locator('.fare-count').first()).toContainText('10 round trips')
@@ -650,4 +650,24 @@ test('transfer settings use eligible partners, reset stale offers and require a 
   await program.selectOption('bilt')
   await expect(result).toContainText('11,000 points more')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('card guide works by keyboard and keeps the transfer selector separate', async ({page}) => {
+  await page.setViewportSize({width:320,height:850})
+  await page.goto('/')
+  await page.getByRole('link',{name:/See the rankings and card picks/}).click()
+  const guide = page.locator('#program-rankings')
+  await expect(guide.getByRole('heading',{level:2})).toBeInViewport()
+  await expect(guide.locator('[data-pick]')).toHaveCount(14)
+  await expect(guide.locator('[data-pick=bilt]')).toContainText('Bilt Obsidian')
+  await guide.locator('.bilt-example summary').press('Enter')
+  await expect(guide.getByText(/Palladium at/)).toBeVisible()
+  for (const summary of await guide.locator('[data-pick] > summary').all()) {
+    if (!await summary.evaluate(el => el.parentElement?.hasAttribute('open'))) await summary.press('Enter')
+  }
+  await expect(guide.locator('[data-pick][open]')).toHaveCount(14)
+  await expect(guide.getByText(/Runner-up/)).toHaveCount(7)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await guide.locator('[data-pick=citi]').getByRole('link',{name:'See transfer partners'}).click()
+  await expect(page.getByLabel('Flexible points program')).toHaveValue('citi')
 })

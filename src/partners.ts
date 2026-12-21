@@ -1,3 +1,4 @@
+import { programGuide } from './programGuide.ts'
 import { redemptions, tiers } from './redemptions.ts'
 import { esc, num } from './ui.ts'
 
@@ -177,7 +178,7 @@ function programBlock(p: Program) {
 export const partnerPage = () => `<div class="directory">
   <section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span>U.S. transfers · <time datetime="${reviewed}">Dec 16, 2026</time></p>
   <h1>Where can my points go?</h1>
-  <p>Start at the top of each tier. We list the partners we’d check first for more trips on the same points.</p>
+  <p>Start at the top of each tier. We list the partners we’d check first for more trips on the same points. <a href="#program-rankings"><strong>Compare programs and cards ↓</strong></a></p>
   </div></section>
   <div class="wrap partners" data-directory>
     <div class="partner-controls" hidden>
@@ -199,4 +200,5 @@ export const partnerPage = () => `<div class="directory">
     </details>
     <div class="partner-list">${programs.map(programBlock).join('')}</div>
   </div>
+  ${programGuide(programs)}
 </div>`

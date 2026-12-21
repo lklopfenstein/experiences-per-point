@@ -83,8 +83,9 @@ export const annualSection = `<section id="long-game" aria-labelledby="year-titl
       <ol class="card-picks" aria-label="Our favorite flexible points programs">
         <li><a href="/transfer-partners/?issuer=bilt">Bilt</a></li>
         <li><a href="/transfer-partners/?issuer=chase">Chase</a></li>
-        <li><a href="/transfer-partners/?issuer=amex">American Express</a></li>
+        <li><a href="/transfer-partners/?issuer=citi">Citi</a></li>
       </ol>
+      <a class="text-link" href="/transfer-partners/#program-rankings">See the rankings and card picks →</a>
       <details class="card-why"><summary>Why does the card matter?</summary>
         <p>Other cards can be worth much less for this plan if they can’t get you the low fare. Imagine one card gets you a round trip for 10,000 points and another needs 20,000. The same 100,000 points buy 10 trips on one card and just 5 on the other.</p>
         <p>Check which airlines you can use, how many points you earn on normal purchases and what the card costs each year. The best choice depends on your flights and spending.</p>
