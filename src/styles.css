@@ -618,3 +618,34 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .plan-buttons { gap:.6rem; }
   .plan-buttons .button { flex:1 0 100%; }
 }
+
+/* Editorial program guide, independent of the selected transfer currency. */
+.program-guide { padding-block:2.8rem 4rem; border-top:1px solid var(--border); scroll-margin-top:1rem; }
+.program-guide h2 { font-size:clamp(2rem,4.6vw,3.6rem); }
+.program-guide p { max-width:72ch; }
+.bilt-example { background:#14312b; color:var(--paper); padding:clamp(1rem,3vw,2rem); border-radius:14px; margin-block:1.5rem; }
+.bilt-example h3 { color:var(--lime); font-size:1.5rem; }
+.bilt-example p:last-child { margin-bottom:0; }
+.bilt-example details { background:transparent; padding:.8rem 0 0; margin:0; border-radius:0; border:none; border-top:1px solid #5b786b; }
+.bilt-example summary, .bilt-example strong { color:var(--lime); }
+.bilt-example :focus-visible { outline-color:var(--lime); }
+.program-guide ul { margin:.8rem 0; padding-left:1.2rem; }
+.program-guide li + li { margin-top:.6rem; }
+.program-tier { background:var(--paper); margin:1.2rem 0; border:1px solid var(--border); border-radius:12px; }
+.program-tier h3 { background:#e8eee0; border-radius:11px 11px 0 0; font:800 .82rem/1.4 var(--body); padding:.75rem 1rem; text-transform:uppercase; letter-spacing:.075em; margin:0; }
+.program-tier:first-of-type h3 { background:var(--lime); }
+.program-tier details { border:0; border-radius:0; padding:0; margin:0; background:none; }
+.program-tier details + details { border-top:1px solid var(--border); }
+.program-tier details > summary { display:flex; list-style:none; align-items:center; gap:.85rem; padding:1rem; font:800 1.08rem/1.35 var(--heading); margin:0; }
+.program-tier summary::-webkit-details-marker { display:none; }
+.program-tier summary::after { content:'+'; margin-left:auto; color:#205e50; font-size:1.4rem; }
+.program-tier [open] summary::after { content:'−'; }
+.program-tier summary small { display:block; font:550 .92rem/1.45 var(--body); color:#46564c; margin-top:.2rem; }
+.program-rank { display:grid; place-items:center; flex:none; width:2rem; height:2rem; background:#e8eee0; border-radius:50%; color:#194538; }
+.program-notes { padding:0 1rem 1.2rem 3.85rem; max-width:80ch; color:#354a3e; }
+.program-notes a { color:#205e50; font-weight:750; text-underline-offset:.15em; }
+.program-notes p { margin-bottom:.7rem; }
+@media(max-width:550px) {
+  .program-tier details > summary { padding:.85rem; gap:.6rem; font-size:1rem; }
+  .program-notes { padding:0 .85rem 1rem; font-size:.95rem; }
+}

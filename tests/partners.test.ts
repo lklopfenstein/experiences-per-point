@@ -1,3 +1,4 @@
+import { programTiers, programGuide } from '../src/programGuide.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { redemptions, tiers } from '../src/redemptions.ts'
@@ -56,4 +57,24 @@ test('CSV follows the editorial order across and within tiers', () => {
       last = index
     }
   }
+})
+
+
+test('the program guide covers the directory once, with two sourced picks for each personal program', () => {
+  const picks = programTiers.flatMap(t => t.picks)
+  assert.equal(picks.length, programs.length)
+  assert.deepEqual(new Set(picks.map(p => p.id)), new Set(programs.map(p => p.id)))
+  assert.deepEqual(picks.slice(0,3).map(p => p.id), ['bilt','chase','citi'])
+  assert.deepEqual(programs.filter(p => tiers[0].partners.slice(0,5).every(k => p.partners.includes(k))).map(p => p.id), ['bilt'])
+  assert.equal(picks.filter(p => p.cards).length,7)
+  for (const { cards } of picks) {
+    if (!cards) continue
+    assert.notEqual(cards[0][0],cards[1][0])
+    for (const [name,fee,url,reason] of cards) {
+      assert.ok(name && fee >= 0 && reason)
+      assert.equal(new URL(url).protocol,'https:')
+    }
+  }
+  const html = programGuide(programs)
+  assert.equal((html.match(/class="program-rank"/g) ?? []).length, programs.length)
 })
