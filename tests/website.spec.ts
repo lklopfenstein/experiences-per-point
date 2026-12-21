@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const routes = ['/', '/compare/', '/vacation-yield/', '/opportunity-cost/', '/destination-profile/', '/trip-cost/', '/planner/', '/transfer-partners/', '/methodology/']
+const routes = ['/', '/compare/', '/vacation-yield/', '/opportunity-cost/', '/destination-profile/', '/trip-cost/', '/planner/', '/destinations/', '/transfer-partners/', '/methodology/']
 
 test.beforeEach(async ({ context }) => {
   // Local checks should never count as public website visits.
@@ -673,4 +673,32 @@ test('card guide works by keyboard and keeps the transfer selector separate', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await guide.locator('[data-pick=citi]').getByRole('link',{name:'See transfer partners'}).click()
   await expect(page.getByLabel('Flexible points program')).toHaveValue('citi')
+})
+
+test('find a round trip, model one partner bonus and change airport or card on mobile', async ({page}) => {
+  await page.setViewportSize({width:320,height:844})
+  await page.goto('/')
+  await page.getByRole('navigation',{name:'Main navigation'}).getByText('Find trips').click()
+  await expect(page.getByLabel('My card')).toHaveValue('Bilt Palladium')
+  await expect(page.getByLabel('Flying from')).toHaveValue('CMH')
+  await expect(page.getByText('Trips from Columbus, OH')).toBeVisible()
+  await expect(page.locator('.featured-escape')).toContainText('Everglades')
+  await page.locator('[data-from=PIT]').click()
+  await expect(page.getByLabel('Flying from')).toHaveValue('PIT')
+  const iceland = page.locator('.escape').filter({hasText:'Iceland'})
+  await expect(iceland).toContainText('32,000 card points')
+  await page.getByText('Try a transfer bonus').press('Enter')
+  await page.getByRole('combobox',{name:'Transfer partner',exact:true}).selectOption('jetblue')
+  await page.getByLabel('Bonus (%)').fill('25')
+  await expect(iceland).toContainText('25,000 card points')
+  await iceland.locator('summary').press('Enter')
+  await expect(iceland.getByText(/100,000 card points/)).toBeVisible()
+  await expect(iceland).toContainText('FI831')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
+  await page.getByLabel('My card').selectOption('Citi Double Cash')
+  await expect(page.getByLabel('Bonus (%)')).toHaveValue('')
+  await expect(iceland).toContainText('45,000 card points')
+  await page.getByLabel('Flying from').selectOption('IAH')
+  await expect(page.getByText(/No matching fares from Houston/)).toBeVisible()
+  await expect(page.locator('.escape')).toHaveCount(0)
 })

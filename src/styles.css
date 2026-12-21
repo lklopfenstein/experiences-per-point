@@ -649,3 +649,45 @@ summary { cursor: pointer; min-height: 29px; font-weight: 800; overflow-wrap: an
   .program-tier details > summary { padding:.85rem; gap:.6rem; font-size:1rem; }
   .program-notes { padding:0 .85rem 1rem; font-size:.95rem; }
 }
+
+/* Round-trip finder */
+@media(min-width:880px){.pathways{grid-template-columns:repeat(3,1fr)}}
+.pathways a:first-child { background:var(--lime); }
+.finder { padding-bottom:4rem; }
+.escape-hero { color:white; padding:clamp(2rem,5vw,4.5rem) 0 5rem; background:linear-gradient(90deg,rgba(8,35,31,.96),rgba(8,35,31,.78) 40%,rgba(8,35,31,.05) 88%),url('/assets/fjord.webp') center 54% / cover #14312b; }
+.escape-hero h1 { max-width:14ch; font-size:clamp(2.6rem,6vw,5.3rem); margin-bottom:1rem; }
+.escape-hero .eyebrow { color:var(--lime); }
+.escape-hero p:last-child { max-width:43ch; font-size:1.08rem; }
+.escape-form { background:var(--paper); padding:clamp(1rem,3vw,2rem); border-radius:16px; margin:-3.5rem 0 1rem; position:relative; border:1px solid var(--border); box-shadow:0 6px 20px #13241909; }
+.escape-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.escape-form details { padding:0; margin:1rem 0 0; border:0; background:transparent; }
+.escape-form summary { color:#205e50; }
+.escape-form details p,.escape-note,.escape-status { font-size:.92rem; color:#415348; margin:.7rem 0; }
+.escape-form details .escape-fields { margin-top:.75rem; }
+.escape-status { font-weight:700; }
+.finder h2 { margin-top:2rem; font-size:clamp(1.7rem,3.6vw,2.6rem); }
+.escape-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:1rem; align-items:start; }
+.escape { background:var(--paper); border:1px solid var(--border); overflow:hidden; border-radius:14px; padding:1.25rem; }
+.escape-route { margin:-1.25rem -1.25rem 1.2rem; padding:.8rem 1.25rem; background:#14312b; color:white; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem; font-size:.84rem; }
+.escape-route span { color:var(--lime); font-weight:800; font-size:1rem; letter-spacing:.05em; }
+.escape h3 { margin-bottom:.3rem; font-size:1.55rem; }
+.escape>b { font-size:.94rem; color:#205e50; }
+.escape>p { margin:.6rem 0 1rem; }
+.escape-price { padding-top:1rem; border-top:2px dashed var(--border); font-size:.92rem; color:#40574b; }
+.escape-price strong { color:#14312b; font:800 1.2rem var(--heading); }
+.escape details { padding:0; background:transparent; border:0; margin:1rem 0 0; font-size:.94rem; }
+.escape details ul { padding:0; list-style:none; }
+.escape details li+li { margin-top:.75rem; }
+.escape details summary,.escape-about summary { color:#205e50; }
+.other-airports .button { margin:0 .6rem .65rem 0; max-width:100%; white-space:normal; text-align:left; }
+.escape-about { margin:1.6rem 0; }
+.escape-about p { margin:.8rem 0 0; max-width:75ch; }
+@media(max-width:720px){
+  .escape-hero { background-image:linear-gradient(90deg,#0e2825ed,#0e2825a8),url('/assets/fjord-mobile.webp'); }
+  .escape-fields { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+  .escape-fields select { width:100%; min-width:0; }
+  .other-airports .button { width:100%; margin-right:0; }
+}
+.featured-escape .escape-route { background:var(--lime); color:#14312b; }
+.featured-escape .escape-route span { color:#14312b; }
+.featured-escape h3 small { font:800 .75rem var(--body); color:#205e50; display:inline-block; text-transform:uppercase; letter-spacing:.04em; }

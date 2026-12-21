@@ -1,3 +1,4 @@
+import { destinationPage } from './destinations.ts'
 import { awardHero, fareExamples, fares } from './awardFares.ts'
 import { realTrips } from './bookings.ts'
 import { partnerPage } from './partners.ts'
@@ -22,6 +23,7 @@ ${annualSection}
 <section class="wrap simple-tools" id="tools">
   <h2>What are you planning?</h2>
   <div class="pathways">
+    <a href="/destinations/"><span>Find a destination</span><strong>Where can my points take me? ${arrow}</strong></a>
     <a href="/compare/"><span>One flight</span><strong>Is the upgrade worth it? ${arrow}</strong></a>
     <a href="/planner/"><span>A year of travel</span><strong>How many trips can I take? ${arrow}</strong></a>
   </div>
@@ -151,6 +153,7 @@ export const pages = [
       <section class="worked-example"><h2>${examples[slug].question}</h2><p>${examples[slug].answer}</p></section>
       <div class="end-links"><a class="text-link" href="/methodology/${slug === 'planner' ? '#optimization' : ''}">How the math works ${arrow}</a><a class="text-link" href="/#tools">All travel calculators ${arrow}</a></div></div>`
   })),
+  { slug: 'destinations', title: 'Where can I fly with my points? Round trips by card and airport', description: 'Explore economy award flights by departure airport and card. Compare dates, points, fees and transfer bonuses for your next trip.', body: destinationPage },
   { slug: 'transfer-partners', title: 'Point transfer partners for U.S. credit cards and rewards', description: 'Explore redemption tiers, destination sweet spots and booking tips. Compare U.S. airline and hotel transfer rates by card or partner.', body: partnerPage() },
   { slug: 'methodology', title: 'Cents per point vs. Experiences Per Point explained', description: 'Read the mathematical counterexamples to CPP optimization, the Experiences Per Point formulas and how the exact annual travel optimizer works.',
     body: `<section class="page-heading"><div class="wrap"><p class="eyebrow"><span class="dot"></span> Methodology</p><h1>Show me the math.</h1><p>What cents per point measures, where it breaks, and how we model a better year of travel.</p></div></section>${methodology}` }
@@ -185,7 +188,7 @@ ${indexable ? `<script type="application/ld+json">${JSON.stringify(schema).repla
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${assets.css}">${page.slug !== 'methodology' && page.slug !== '404' ? `<script type="module" src="${assets.js}"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">
-${logo}<nav aria-label="Main navigation">${nav('/compare/', 'Compare seats')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/#tools', 'All tools')}</nav>
+${logo}<nav aria-label="Main navigation">${nav('/destinations/', 'Find trips')}${nav('/transfer-partners/', 'Transfer partners')}${nav('/#tools', 'All tools')}</nav>
 ${button('/planner/', 'Plan my year')}
 </div></header><main id="main">${page.body}</main>
 <footer class="site-footer"><div class="wrap footer-inner">
