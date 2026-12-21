@@ -659,9 +659,12 @@ test('card guide works by keyboard and keeps the transfer selector separate', as
   const guide = page.locator('#program-rankings')
   await expect(guide.getByRole('heading',{level:2})).toBeInViewport()
   await expect(guide.locator('[data-pick]')).toHaveCount(14)
-  await expect(guide.locator('[data-pick=bilt]')).toContainText('Bilt Obsidian')
-  await guide.locator('.bilt-example summary').press('Enter')
-  await expect(guide.getByText(/Palladium at/)).toBeVisible()
+  await expect(guide.locator('[data-pick=bilt] summary')).toContainText('Bilt Palladium')
+  await expect(guide.locator('[data-pick=bilt] li strong')).toHaveText(['First pick · Bilt Palladium','Runner-up · Bilt Obsidian'])
+  await guide.getByText('How we got 24,000 extra points').press('Enter')
+  await expect(guide.getByText(/Palladium · 100,000/)).toBeVisible()
+  await guide.getByText(/Which hotel credits/).press('Enter')
+  await expect(guide.getByText(/before your first anniversary/)).toBeVisible()
   for (const summary of await guide.locator('[data-pick] > summary').all()) {
     if (!await summary.evaluate(el => el.parentElement?.hasAttribute('open'))) await summary.press('Enter')
   }
