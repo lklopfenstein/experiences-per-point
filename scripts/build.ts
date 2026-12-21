@@ -35,15 +35,15 @@ await rm('dist', { recursive: true, force: true })
 await mkdir('dist/assets', { recursive: true })
 await cp('public', 'dist', { recursive: true })
 const out = await build({
-  entryPoints: ['src/main.ts', 'src/planPage.ts', 'src/styles.css'],
+  entryPoints: ['src/main.ts', 'src/findPage.ts', 'src/planPage.ts', 'src/styles.css'],
   bundle: true, minify: true, write: false, outdir: 'dist/assets', target: 'es2022',
   loader: { '.woff2': 'file' }, external: ['/assets/*'], legalComments: 'none'
 })
-const assets = { js: '', css: '', planner: '' }
+const assets = { js: '', css: '', planner: '', finder: '' }
 for (const file of out.outputFiles) {
   const hash = createHash('sha256').update(file.contents).digest('hex').slice(0, 12)
   const ext = file.path.endsWith('.css') ? 'css' : 'js'
-  const key = file.path.endsWith('/planPage.js') ? 'planner' : ext
+  const key = file.path.endsWith('/findPage.js') ? 'finder' : file.path.endsWith('/planPage.js') ? 'planner' : ext
   assets[key] = `/assets/epp-${hash}.${ext}`
   await writeFile('dist' + assets[key], file.contents)
 }
@@ -56,7 +56,7 @@ for (const font of ['manrope', 'dm-sans']) {
 for (const page of pages) {
   const directory = 'dist' + (page.slug ? '/' + page.slug : '')
   await mkdir(directory, { recursive: true })
-  await writeFile(directory + '/index.html', pageHtml(page, site.origin, page.slug === 'planner' ? { ...assets, js: assets.planner } : assets, indexable))
+  await writeFile(directory + '/index.html', pageHtml(page, site.origin, page.slug === 'destinations' ? { ...assets, js: assets.finder } : page.slug === 'planner' ? { ...assets, js: assets.planner } : assets, indexable))
 }
 await writeFile('dist/transfer-partners.csv', partnerCSV())
 await writeFile('dist/404.html', pageHtml({

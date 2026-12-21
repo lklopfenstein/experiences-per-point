@@ -135,6 +135,6 @@ export function programGuide(programs: Program[]) {
         </details>`
       }).join('')}
     </section>`).join('')}
-    <a href="/planner/" class="button">Plan a year of trips</a>
+    <a href="/destinations/" class="button">Find trips with my card ↗</a>
   </section>`
 }
