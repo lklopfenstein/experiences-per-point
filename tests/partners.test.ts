@@ -78,3 +78,16 @@ test('the program guide covers the directory once, with two sourced picks for ea
   const html = programGuide(programs)
   assert.equal((html.match(/class="program-rank"/g) ?? []).length, programs.length)
 })
+
+test('family comparison uses eligible non-housing spend and separate annual fees', () => {
+  const html = programGuide(programs)
+  const groceries = 10000, travel = 6000, other = 34000
+  const total = groceries + travel + other
+  const palladium = total * 2
+  const obsidian = groceries * 3 + travel * 2 + other
+  const fmt = (n: number) => n.toLocaleString('en-US')
+  assert.ok(html.includes(`Palladium · ${fmt(palladium)} points · $495 fee`))
+  assert.ok(html.includes(`Obsidian with groceries selected · ${fmt(obsidian)} points · $95 fee`))
+  assert.ok(html.includes(`Blue · ${fmt(total)} points · $0 fee`))
+  assert.ok(html.includes(`${fmt(palladium - obsidian)} more points a year`))
+})

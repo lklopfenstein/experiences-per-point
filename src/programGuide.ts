@@ -18,8 +18,8 @@ export const programTiers: {tier: string, title: string, picks: Pick[]}[] = [
       id:'bilt',
       reason:'The only program here with all five of our first stops. Southwest, Alaska’s Atmos, JetBlue and Hyatt transfer 1 to 1. For international stays, 3,000 Bilt points give you 2,000 Accor points.',
       cards:[
-        ['Bilt Obsidian',95,biltCards,'Pick 3× on groceries or dining. Groceries earn 3× on up to $25,000 per calendar year. Eligible direct travel earns 2×.'],
-        ['Bilt Blue',0,biltCards,'Same transfer partners, 1× on ordinary purchases. Start here if you want to avoid fees or spend little in the bonus category.']
+        ['Bilt Palladium',495,biltCards,'Our pick for families who use the hotel benefits and put most purchases on one card. Earn 2× on eligible purchases outside housing. Priority Pass includes up to two guests.'],
+        ['Bilt Obsidian',95,biltCards,'Choose 3× on dining or groceries (up to $25,000 a year for groceries). Earn 2× on eligible direct travel and 1× on other everyday purchases. A better fit when food dominates your spending.']
       ],
       note:'Housing points depend on your rewards option and eligible spending. Bilt says Southwest transfers can take up to 72 hours. Check the seats and timing first.'
     },
@@ -101,13 +101,22 @@ export function programGuide(programs: Program[]) {
     <h2 id="program-heading">Which points go furthest?</h2>
     <p>For more family trips, we’d start with <strong>Bilt</strong>. We put economy seats for the whole group first, then affordable stays, everyday earnings and annual fees. We assume you pay in full and count no welcome bonuses.</p>
     <div class="bilt-example">
-      <h3>Is Obsidian worth $95?</h3>
-      <p>At $500 a month in eligible groceries, choosing grocery rewards earns <strong>12,000 extra points a year</strong> over Blue. That’s half the 24,000 points we used for <a href="/#real-trips">four round-trip tickets to Fort Lauderdale</a>. Check today’s fares, transfer rates and taxes.</p>
-      <p>Pick Blue if the extra points won’t save you at least $95 on trips you’d take anyway.</p>
-      <details><summary>Compare all three Bilt cards</summary>
-        <p>Example for 12 identical billing cycles. Pay $2,000 in eligible rent through Bilt, buy $500 in eligible groceries and spend $500 on ordinary purchases each cycle. Under the housing-only option, spending 50% of rent earns 0.75× on rent, or 18,000 points a year.</p>
-        <ul><li>Blue · 30,000 total points · $0 fee</li><li>Obsidian with grocery selected · 42,000 · $95 fee</li><li>Palladium at 2× on everyday purchases · 42,000 · $495 fee</li></ul>
-        <p>We left out credits and perks. Palladium can pull ahead with more spending outside bonus categories. <a href="https://www.bilt.com/terms/bilt-card-offer-terms">Bilt earning rules</a></p>
+      <h3>Why we’d pick Palladium for family travel</h3>
+      <p>In one example, Palladium earns <strong>24,000 more points a year</strong> than Obsidian. That’s the same number of points we once used for <a href="/#real-trips">four round-trip tickets to Fort Lauderdale</a>. Fares and taxes vary.</p>
+      <p>It costs $400 more per year. Count only the hotel stays and other benefits that save you money on trips you already plan to take.</p>
+      <details><summary>How we got 24,000 extra points</summary>
+        <p>Imagine a family already spends $50,000 a year on eligible purchases outside housing. That includes $10,000 on groceries, $6,000 on direct travel and $34,000 on everything else.</p>
+        <ul><li>Palladium · 100,000 points · $495 fee</li><li>Obsidian with groceries selected · 76,000 points · $95 fee</li><li>Blue · 50,000 points · $0 fee</li></ul>
+        <p>These totals cover purchases alone. The same spending qualifies for <a href="https://www.bilt.com/terms">Platinum</a> on any of the three cards. To keep it year after year, earn 200,000 qualifying points or reach $50,000 in qualifying spending each calendar year. Rent and mortgage payments don’t count toward the spending threshold.</p>
+        <p>Traveling as a family of four? <a href="https://www.bilt.com/terms/palladium-card-guide-to-benefits">Palladium’s lounge benefit</a> covers the cardholder and two guests. An extra guest costs $35 per visit.</p>
+      </details>
+      <details><summary>Which hotel credits and Bilt Cash rules apply?</summary>
+        <p><strong>Keeping the original benefits.</strong> If you opened your card before 2027, select Flexible Bilt Cash and opt out of the new benefits in your card settings before your first anniversary in 2027. Moving to the new plan is permanent.</p>
+        <p>Both cards earn 4% in Bilt Cash on eligible everyday spending under this option. That’s $2,000 in this example. Palladium adds $200 in annual Bilt Cash and up to $400 in hotel credits. Obsidian offers up to $100 in hotel credits. Each half-year, use up to $200 or $50 respectively on eligible Bilt Travel stays of at least two nights.</p>
+        <p>Every 25,000 qualifying points earns <a href="https://support.biltrewards.com/hc/en-us/articles/42897766682381-Bilt-Card-2-0-Program-Overview">$50 in Bilt Cash</a>. With just these purchases and annual benefits, that brings our example to <strong>$2,400 in Bilt Cash on Palladium and $2,150 on Obsidian</strong>, plus the separate hotel credits.</p>
+        <p>Use both cards’ hotel credits in full and Palladium’s extra $300 in hotel savings leaves $100 of the fee difference to cover with extra points or other benefits.</p>
+        <p><strong>New benefits.</strong> Cards opened from January 1, 2027 and existing cards that switch get annual Bilt Cash of $600 for Palladium or $100 for Obsidian. This replaces the old annual credits and ends 4% earning. Palladium holders can use up to $200 of that balance twice a year for eligible hotel stays.</p>
+        <p>Bilt Cash has spending limits and expires at the end of the month 12 months after you earn it. <a href="https://www.bilt.com/terms/bilt-card-offer-terms">Card terms</a> · <a href="https://www.bilt.com/terms/bilt-cash">Bilt Cash rules</a></p>
       </details>
     </div>
     <p class="guide-intro">Open a program for our reasons and card picks. We give two picks where we could verify two personal cards. Check the current terms and your route before applying.</p>
